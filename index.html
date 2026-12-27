@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<!--
+  考研学习空间 · 基础模板（单文件版）
+  ============================================================
+  如何换成你自己的数据：
+  1. 只改下面 <script> 顶部的 DATA 对象，其余代码不用动。
+  2. DATA.examDate / target：改成你的考试日期和目标院校专业（占位示例）。
+  3. DATA.subjects：各科进度，progress 为 0-100，note 写当前阶段。
+  4. DATA.tree：错题文件夹树，children 可任意嵌套；叶子节点用 mistakeIds 挂错题 id。
+  5. DATA.mistakes：错题列表，字段见示例；errorReason 取值：
+     概念不清 / 计算失误 / 方法不会 / 审题错误 / 记忆遗忘。
+     dueInDays = 距下次复习天数（0 = 今天到期），interval = 当前复习间隔天数。
+  6. DATA.flashcards：闪卡，subject -> chapter 两级归类。
+  7. DATA.activity：学习热力图，键为 YYYY-MM-DD，值为当天学习次数；
+     示例里用脚本自动生成最近 70 天的假数据，换成自己的记录即可。
+  导入自己错题的思路：把错题 App 导出的备份解析成 mistakes 数组，
+  按章节生成 tree，再把本文件 DATA 替换掉即可（详见 README）。
+  纯本地运行，无任何外部请求；手机 / 平板 / 电脑浏览器直接打开。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>考研学习空间 · 模板</title>
+<style>
+  :root{
+    --bg:#f6f1e7; --card:#fffdf7; --ink:#2e3a34; --muted:#7a857d;
+    --green:#2f5d50; --green2:#7fb069; --cream:#f3e5c3; --orange:#e8a13d;
+    --red:#c8553d; --line:#e3d9c6; --radius:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--ink)}
+  header{padding:18px 16px 8px;display:flex;flex-wrap:wrap;gap:10px;align-items:baseline}
+  header h1{margin:0;font-size:22px}
+  header .sub{color:var(--muted);font-size:13px}
+  header .count{margin-left:auto;background:var(--green);color:#fff;border-radius:999px;
+    padding:6px 14px;font-size:14px;font-weight:600}
+  nav{display:flex;gap:8px;padding:10px 16px;overflow-x:auto;position:sticky;top:0;
+    background:var(--bg);z-index:20}
+  nav button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);
+    border-radius:999px;padding:8px 16px;font-size:14px;cursor:pointer;color:var(--ink)}
+  nav button.on{background:var(--green);color:#fff;border-color:var(--green)}
+  main{padding:6px 16px 90px;max-width:1100px;margin:0 auto}
+  section{display:none}
+  section.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;margin:12px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .bar{height:10px;background:#eee3cb;border-radius:99px;overflow:hidden;margin:8px 0}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green2),var(--green));
+    border-radius:99px}
+  .muted{color:var(--muted);font-size:13px}
+  .badge{display:inline-block;background:var(--cream);border-radius:99px;
+    padding:1px 9px;font-size:12px;margin-left:6px}
+  .badge.hot{background:#f6d7cd;color:var(--red)}
+  button.act{border:1px solid var(--line);background:#fff;border-radius:10px;
+    padding:7px 14px;cursor:pointer;font-size:14px}
+  button.act.primary{background:var(--green);color:#fff;border-color:var(--green)}
+  /* 文件夹树 */
+  .tree ul{list-style:none;margin:0;padding-left:20px}
+  .tree>ul{padding-left:0}
+  .tree li{margin:4px 0}
+  .tnode{cursor:pointer;padding:5px 10px;border-radius:9px;display:inline-block}
+  .tnode:hover,.tnode.sel{background:var(--cream)}
+  .toggle{display:inline-block;width:18px;text-align:center;color:var(--muted);cursor:pointer}
+  /* 导图 */
+  #mapWrap{position:relative;height:62vh;min-height:380px;overflow:hidden;
+    background:radial-gradient(circle,#e8dfca 1px,transparent 1px) 0 0/22px 22px,var(--card);
+    border:1px solid var(--line);border-radius:var(--radius);touch-action:none}
+  #mapSvg{position:absolute;inset:0;width:100%;height:100%}
+  .mapTools{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+  .mapTools button{border:1px solid var(--line);background:var(--card);border-radius:99px;
+    padding:6px 14px;cursor:pointer;font-size:13px}
+  /* 闪卡 */
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;
+    padding:6px 14px;cursor:pointer;font-size:13px}
+  .chips button.on{background:var(--green);color:#fff;border-color:var(--green)}
+  #flash{height:240px;perspective:900px;cursor:pointer;margin:14px 0}
+  #flashInner{position:relative;width:100%;height:100%;transition:transform .5s;
+    transform-style:preserve-3d}
+  #flash.flip #flashInner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:22px;text-align:center;font-size:19px;line-height:1.6}
+  .face.front{background:linear-gradient(135deg,#3d7263,var(--green));color:#fff}
+  .face.back{background:var(--cream);transform:rotateY(180deg);font-size:16px}
+  .face .tag{position:absolute;top:14px;left:16px;font-size:12px;opacity:.75}
+  /* 热力图 */
+  #heat{display:grid;grid-template-rows:repeat(7,13px);grid-auto-flow:column;
+    grid-auto-columns:13px;gap:3px;overflow-x:auto;padding:6px 0}
+  #heat i{width:13px;height:13px;border-radius:3px;background:#eadfc8}
+  #heat i.l1{background:#cfe3b8}#heat i.l2{background:#9ccb7e}
+  #heat i.l3{background:#5f9e57}#heat i.l4{background:#2f5d50}
+  /* 错因条 */
+  .erow{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+  .erow .name{width:76px;flex:0 0 auto}
+  .erow .bar{flex:1;margin:0}
+  .erow .num{width:44px;text-align:right;color:var(--muted)}
+  /* 小奶蛙 */
+  #frog{position:fixed;right:18px;bottom:18px;width:64px;height:64px;z-index:50;
+    cursor:grab;touch-action:none;user-select:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.18));
+    animation:breathe 2.6s ease-in-out infinite}
+  #frog:active{cursor:grabbing}
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  #bubble{position:fixed;z-index:51;background:#fff;border:1px solid var(--line);
+    border-radius:14px;padding:9px 13px;font-size:14px;max-width:220px;display:none;
+    box-shadow:0 6px 18px rgba(0,0,0,.12)}
+  .ans{display:none;background:#fbf4df;border-radius:10px;padding:10px 12px;margin-top:8px;
+    font-size:14px;line-height:1.6}
+  .ans.show{display:block}
+  @media (orientation:landscape) and (min-width:700px){
+    #mapWrap{height:72vh}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🐸 考研学习空间</h1>
+  <span class="sub" id="target"></span>
+  <span class="count" id="countdown"></span>
+</header>
+<nav id="tabs"></nav>
+<main>
+  <section id="tab-progress"></section>
+  <section id="tab-book"></section>
+  <section id="tab-map"></section>
+  <section id="tab-review"></section>
+  <section id="tab-flash"></section>
+  <section id="tab-error"></section>
+</main>
+<div id="bubble"></div>
+<div id="frog" title="拖我，点我加油"></div>
+
+<script>
+/* ================= DATA：换成你自己的数据（示例） ================= */
+const DATA = {
+  examDate: "2027-12-25",                 // 示例：初试日期
+  target: "目标院校 · 目标专业（示例占位）",
+  subjects: [
+    {name:"数学",   progress:55, note:"示例：基础阶段，正在强化"},
+    {name:"英语",   progress:40, note:"示例：单词第二轮 + 真题阅读"},
+    {name:"政治",   progress:5,  note:"示例：暑假开始"},
+    {name:"专业课", progress:35, note:"示例：跟学校课程进度"}
+  ],
+  // 错题文件夹树：children 嵌套，mistakeIds 挂错题
+  tree: {name:"全部错题", children:[
+    {name:"数学", children:[
+      {name:"极限与函数", children:[
+        {name:"概念问题", mistakeIds:[1,2]},
+        {name:"计算问题", mistakeIds:[3]}
+      ]},
+      {name:"微分与导数", children:[
+        {name:"概念问题", mistakeIds:[4]}
+      ]},
+      {name:"定积分", children:[
+        {name:"计算问题", mistakeIds:[5]}
+      ]}
+    ]},
+    {name:"英语", children:[
+      {name:"阅读理解", mistakeIds:[]}
+    ]}
+  ]},
+  mistakes: [
+    {id:1, title:"示例错题1：振荡函数极限不存在怎么证明？",
+     answer:"取两个趋于该点的数列，使函数值趋于不同极限（如 sin(1/x) 取 x=1/(2kπ) 与 x=1/(2kπ+π/2)）。",
+     note:"示例笔记：海涅定理（归结原则）", knowledge:"极限存在性",
+     errorReason:"概念不清", dueInDays:0, interval:1},
+    {id:2, title:"示例错题2：有界函数乘无穷小量，极限是？",
+     answer:"仍是无穷小量，极限为 0（夹逼定理）。",
+     note:"示例笔记：有界 × 无穷小 = 无穷小", knowledge:"无穷小性质",
+     errorReason:"概念不清", dueInDays:0, interval:3},
+    {id:3, title:"示例错题3：lim(x→0) (1-cos x)/x² = ?",
+     answer:"1/2。用等价无穷小 1-cos x ~ x²/2。",
+     note:"示例笔记：等价无穷小只能用于乘除", knowledge:"等价无穷小",
+     errorReason:"计算失误", dueInDays:0, interval:1},
+    {id:4, title:"示例错题4：可导与连续的关系？",
+     answer:"可导必连续，连续不一定可导（如 |x| 在 0 处）。",
+     note:"示例笔记：反例记牢", knowledge:"可导与连续",
+     errorReason:"记忆遗忘", dueInDays:2, interval:7},
+    {id:5, title:"示例错题5：∫0^π sin x dx = ?",
+     answer:"2。原函数 -cos x，代入上下限得 2。",
+     note:"示例笔记：注意符号", knowledge:"定积分计算",
+     errorReason:"计算失误", dueInDays:0, interval:3}
+  ],
+  flashcards: [
+    {subject:"数学", chapter:"极限与函数", front:"振荡函数极限不存在，怎么证明？",
+     back:"取两个数列趋于该点，函数值趋于不同极限（海涅定理）。"},
+    {subject:"数学", chapter:"极限与函数", front:"有界 × 无穷小 = ?",
+     back:"无穷小（夹逼定理）。"},
+    {subject:"数学", chapter:"微分与导数", front:"可导与连续的关系？",
+     back:"可导 ⇒ 连续；连续 ⇏ 可导，反例 |x|。"},
+    {subject:"英语", chapter:"阅读理解", front:"示例：阅读主旨题先看什么？",
+     back:"首尾段 + 每段首句，先抓文章结构再看选项。"}
+  ],
+  activity: {} // 示例热力图数据在下方自动生成，换成自己的 {日期: 次数}
+};
+/* 示例：生成最近 70 天假活动数据（正式使用时删掉这段，填真实记录） */
+(function(){
+  const today = new Date();
+  for(let i=69;i>=0;i--){
+    const d = new Date(today); d.setDate(d.getDate()-i);
+    const k = d.toISOString().slice(0,10);
+    DATA.activity[k] = (i%9===0)?0:((i*7)%5);
+  }
+})();
+/* ================= 以下为程序逻辑，一般不用改 ================= */
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mistakeById = id => DATA.mistakes.find(m => m.id === id);
+
+/* ---------- 头部 ---------- */
+$("#target").textContent = DATA.target;
+(function(){
+  const days = Math.ceil((new Date(DATA.examDate) - new Date()) / 864e5);
+  $("#countdown").textContent = days >= 0 ? `距初试 ${days} 天` : "初试已过，加油复试！";
+})();
+
+/* ---------- 标签页 ---------- */
+const TABS = [["progress","各科进度"],["book","错题本"],["map","思维导图"],
+              ["review","今日复习"],["flash","闪卡"],["error","错因分析"]];
+$("#tabs").innerHTML = TABS.map(([k,n]) =>
+  `<button data-tab="${k}">${n}</button>`).join("");
+function showTab(k){
+  document.querySelectorAll("nav button").forEach(b =>
+    b.classList.toggle("on", b.dataset.tab === k));
+  TABS.forEach(([key]) => $("#tab-"+key).classList.toggle("on", key === k));
+  if(k === "map") layoutMap();
+}
+document.querySelectorAll("nav button").forEach(b =>
+  b.onclick = () => showTab(b.dataset.tab));
+
+/* ---------- 各科进度 + 热力图 ---------- */
+function renderProgress(){
+  const cards = DATA.subjects.map(s => `
+    <div class="card"><b>${esc(s.name)}</b><span class="badge">${s.progress}%</span>
+      <div class="bar"><i style="width:${s.progress}%"></i></div>
+      <div class="muted">${esc(s.note)}</div></div>`).join("");
+  const keys = Object.keys(DATA.activity).sort();
+  const cells = keys.map(k => {
+    const v = DATA.activity[k];
+    return `<i class="${v? "l"+Math.min(4,v):""}" title="${k}：${v} 次"></i>`;
+  }).join("");
+  let streak = 0;
+  for(let i=keys.length-1;i>=0;i--){ if(DATA.activity[keys[i]]>0) streak++; else break; }
+  $("#tab-progress").innerHTML =
+    `<div class="grid">${cards}</div>
+     <div class="card"><b>学习热力图</b><span class="badge">连续学习 ${streak} 天</span>
+       <div id="heat">${cells}</div>
+       <div class="muted">颜色越深，当天学习活动越多（示例数据）</div></div>`;
+}
+
+/* ---------- 错题本（文件夹树） ---------- */
+function countMistakes(node){
+  let n = (node.mistakeIds||[]).length;
+  (node.children||[]).forEach(c => n += countMistakes(c));
+  return n;
+}
+function collectMistakes(node, out){
+  out = out || [];
+  (node.mistakeIds||[]).forEach(id => { const m = mistakeById(id); if(m) out.push(m); });
+  (node.children||[]).forEach(c => collectMistakes(c, out));
+  return out;
+}
+function mistakeCard(m){
+  return `<div class="card"><b>${esc(m.title)}</b>
+    <span class="badge hot">${esc(m.errorReason)}</span>
+    <span class="badge">${esc(m.knowledge)}</span>
+    <div class="muted" style="margin-top:6px">${esc(m.note)}</div>
+    <div style="margin-top:8px"><button class="act" onclick="this.nextElementSibling.classList.toggle('show')">看答案</button>
+    <div class="ans">${esc(m.answer)}</div></div></div>`;
+}
+let bookSel = DATA.tree;
+function renderBook(){
+  function nodeHtml(node, depth){
+    const kids = node.children || [];
+    const id = "n" + Math.random().toString(36).slice(2,8);
+    node._elId = id;
+    return `<li><span class="toggle" data-t="${id}">${kids.length? "▾":"·"}</span>
+      <span class="tnode" data-node="${id}">${esc(node.name)}
+      <span class="badge">${countMistakes(node)}</span></span>
+      ${kids.length? `<ul id="${id}">${kids.map(c=>nodeHtml(c,depth+1)).join("")}</ul>`:""}
+      </li>`;
+  }
+  const flat = [];
+  (function walk(n){ flat.push(n); (n.children||[]).forEach(walk); })(DATA.tree);
+  $("#tab-book").innerHTML =
+    `<div class="card tree"><ul>${nodeHtml(DATA.tree,0)}</ul></div>
+     <div id="bookList"></div>`;
+  document.querySelectorAll(".toggle").forEach(t => t.onclick = e => {
+    const ul = document.getElementById(t.dataset.t);
+    if(ul){ const hide = ul.style.display !== "none";
+      ul.style.display = hide? "none":""; t.textContent = hide? "▸":"▾"; }
+    e.stopPropagation();
+  });
+  document.querySelectorAll(".tnode").forEach(el => el.onclick = () => {
+    document.querySelectorAll(".tnode").forEach(x=>x.classList.remove("sel"));
+    el.classList.add("sel");
+    bookSel = flat.find(n => n._elId === el.dataset.node) || DATA.tree;
+    renderBookList();
+  });
+  renderBookList();
+}
+function renderBookList(){
+  const list = collectMistakes(bookSel);
+  $("#bookList").innerHTML =
+    `<div class="muted" style="margin:4px 2px">「${esc(bookSel.name)}」下共 ${list.length} 道错题</div>` +
+    (list.length? list.map(mistakeCard).join("")
+                : `<div class="card muted">这里还没有错题，导入后自动出现。</div>`);
+}
+
+/* ---------- 思维导图（树状图，可展开/折叠/拖动/缩放） ---------- */
+let mapView = {x:30, y:0, k:1};
+function layoutMap(){
+  const wrap = $("#tab-map");
+  if(!wrap.dataset.built){
+    wrap.dataset.built = "1";
+    wrap.innerHTML = `
+      <div class="mapTools">
+        <button id="mapExpand">展开全部</button>
+        <button id="mapCollapse">只看一级</button>
+        <button id="mapReset">复位视图</button>
+        <span class="muted">拖动平移 · 滚轮/双指缩放 · 点节点看错题 · 点 +/− 展开折叠</span>
+      </div>
+      <div id="mapWrap"><svg id="mapSvg"></svg></div>
+      <div id="mapList"></div>`;
+    $("#mapExpand").onclick = () => { setCollapsed(DATA.tree,false); layoutMap(); };
+    $("#mapCollapse").onclick = () => {
+      (DATA.tree.children||[]).forEach(c => setCollapsed(c,true));
+      DATA.tree._collapsed = false; layoutMap(); };
+    $("#mapReset").onclick = () => { mapView = {x:30,y:0,k:1}; layoutMap(); };
+    initMapPan();
+  }
+  // 布局：左到右，叶子纵向排开
+  const nodes = [], links = [];
+  let leafY = 0;
+  (function place(node, depth, parent){
+    const item = {node, depth, x: depth*210, y:0, parent};
+    nodes.push(item);
+    const kids = node._collapsed? [] : (node.children||[]);
+    if(!kids.length){ item.y = leafY; leafY += 54; }
+    else{
+      const childItems = kids.map(c => place(c, depth+1, item));
+      item.y = (childItems[0].y + childItems[childItems.length-1].y)/2;
+      childItems.forEach(ci => links.push([item, ci]));
+    }
+    return item;
+  })(DATA.tree, 0, null);
+  const H = Math.max(leafY, 200);
+  const wrapEl = $("#mapWrap");
+  if(mapView.y === 0) mapView.y = Math.max(20,(wrapEl.clientHeight-H)/2);
+  const heat = n => n>=4? "#c8553d" : n>=2? "#e8a13d" : n>=1? "#7fb069" : "#c9bfa5";
+  const linkSvg = links.map(([a,b]) => {
+    const x1=a.x+150, y1=a.y+17, x2=b.x, y2=b.y+17, mx=(x1+x2)/2;
+    return `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"
+      fill="none" stroke="${heat(countMistakes(b.node))}" stroke-width="2" opacity=".65"/>`;
+  }).join("");
+  const nodeSvg = nodes.map((it,i) => {
+    const n = countMistakes(it.node), hasKids = (it.node.children||[]).length>0;
+    return `<g class="mnode" data-i="${i}" transform="translate(${it.x},${it.y})" style="cursor:pointer">
+      <rect width="150" height="34" rx="10" fill="#fffdf7"
+        stroke="${heat(n)}" stroke-width="${it.depth===0?3:2}"/>
+      <text x="10" y="22" font-size="13" fill="#2e3a34">${esc(it.node.name).slice(0,9)}</text>
+      <circle cx="118" cy="17" r="10" fill="${heat(n)}"/>
+      <text x="118" y="21" font-size="11" fill="#fff" text-anchor="middle">${n}</text>
+      ${hasKids? `<g class="mtoggle" data-i="${i}">
+        <circle cx="142" cy="17" r="9" fill="#f3e5c3" stroke="#c9bfa5"/>
+        <text x="142" y="21" font-size="12" text-anchor="middle" fill="#2e3a34">${it.node._collapsed?"+":"−"}</text></g>`:""}
+    </g>`;
+  }).join("");
+  $("#mapSvg").innerHTML =
+    `<g transform="translate(${mapView.x},${mapView.y}) scale(${mapView.k})">${linkSvg}${nodeSvg}</g>`;
+  document.querySelectorAll(".mtoggle").forEach(g => g.onclick = e => {
+    e.stopPropagation();
+    const nd = nodes[+g.dataset.i].node;
+    nd._collapsed = !nd._collapsed; layoutMap();
+  });
+  document.querySelectorAll(".mnode").forEach(g => g.onclick = () => {
+    if(mapMoved) return;
+    const nd = nodes[+g.dataset.i].node;
+    const list = collectMistakes(nd);
+    $("#mapList").innerHTML =
+      `<div class="muted" style="margin:10px 2px">「${esc(nd.name)}」下共 ${list.length} 道错题</div>` +
+      (list.length? list.map(mistakeCard).join("")
+                  : `<div class="card muted">该知识点暂无错题。</div>`);
+    $("#mapList").scrollIntoView({behavior:"smooth", block:"nearest"});
+  });
+}
+function setCollapsed(node, v){
+  node._collapsed = v;
+  (node.children||[]).forEach(c => setCollapsed(c, v));
+}
+let mapMoved = false;
+function initMapPan(){
+  const el = $("#mapWrap");
+  const pointers = new Map();
+  let lastDist = 0;
+  el.addEventListener("pointerdown", e => {
+    pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    mapMoved = false;
+  });
+  el.addEventListener("pointermove", e => {
+    if(!pointers.has(e.pointerId)) return;
+    const prev = pointers.get(e.pointerId);
+    pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(pointers.size === 1){
+      const dx = e.clientX-prev.x, dy = e.clientY-prev.y;
+      if(Math.abs(dx)+Math.abs(dy) > 2) mapMoved = true;
+      mapView.x += dx; mapView.y += dy; layoutMap();
+    }else if(pointers.size === 2){
+      const [a,b] = [...pointers.values()];
+      const dist = Math.hypot(a.x-b.x, a.y-b.y);
+      if(lastDist) mapView.k = Math.min(2.5, Math.max(.35, mapView.k*dist/lastDist));
+      lastDist = dist; mapMoved = true; layoutMap();
+    }
+  });
+  const end = e => { pointers.delete(e.pointerId); lastDist = 0;
+    setTimeout(()=> mapMoved = false, 50); };
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", end);
+  el.addEventListener("wheel", e => {
+    e.preventDefault();
+    mapView.k = Math.min(2.5, Math.max(.35, mapView.k*(e.deltaY<0?1.1:0.9)));
+    layoutMap();
+  }, {passive:false});
+}
+
+/* ---------- 今日复习队列（遗忘曲线） ---------- */
+function renderReview(){
+  const due = DATA.mistakes.filter(m => m.dueInDays <= 0);
+  const later = DATA.mistakes.filter(m => m.dueInDays > 0);
+  $("#tab-review").innerHTML =
+    `<div class="card"><b>今日待复习 ${due.length} 道</b>
+       <div class="muted">按遗忘曲线排期：做对间隔拉长（1→3→7→15→30 天），做错打回 1 天。</div></div>` +
+    (due.length? due.map(m => `
+      <div class="card"><b>${esc(m.title)}</b>
+        <span class="badge">当前间隔 ${m.interval} 天</span>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="act" onclick="this.parentElement.nextElementSibling.classList.toggle('show')">看答案</button>
+          <button class="act primary" onclick="reviewDone(${m.id},true)">我做对了</button>
+          <button class="act" onclick="reviewDone(${m.id},false)">还是错</button>
+        </div><div class="ans">${esc(m.answer)}</div></div>`).join("")
+      : `<div class="card">🎉 今日复习清零，去刷闪卡吧。</div>`) +
+    (later.length? `<div class="muted" style="margin:8px 2px">未来到期：${
+      later.map(m=>`「${esc(m.knowledge)}」${m.dueInDays} 天后`).join("、")}</div>`:"");
+}
+const INTERVALS = [1,3,7,15,30];
+function reviewDone(id, ok){
+  const m = mistakeById(id); if(!m) return;
+  if(ok){
+    const i = INTERVALS.indexOf(m.interval);
+    m.interval = INTERVALS[Math.min(INTERVALS.length-1, i+1)] || 3;
+    m.dueInDays = m.interval;
+  }else{ m.interval = 1; m.dueInDays = 1; }
+  renderReview();
+}
+
+/* ---------- 闪卡（科目 -> 章节） ---------- */
+let flashSubject = "全部", flashChapter = "全部", flashIdx = 0, flashQueue = [];
+function renderFlash(){
+  const subjects = ["全部", ...new Set(DATA.flashcards.map(f=>f.subject))];
+  const inSubject = DATA.flashcards.filter(f =>
+    flashSubject==="全部" || f.subject===flashSubject);
+  const chapters = ["全部", ...new Set(inSubject.map(f=>f.chapter))];
+  flashQueue = inSubject.filter(f =>
+    flashChapter==="全部" || f.chapter===flashChapter);
+  if(flashIdx >= flashQueue.length) flashIdx = 0;
+  const cur = flashQueue[flashIdx];
+  $("#tab-flash").innerHTML = `
+    <div class="chips">${subjects.map(s =>
+      `<button class="${s===flashSubject?"on":""}" onclick="flashSubject='${esc(s)}';flashChapter='全部';flashIdx=0;renderFlash()">${esc(s)}</button>`).join("")}</div>
+    <div class="chips">${chapters.map(c =>
+      `<button class="${c===flashChapter?"on":""}" onclick="flashChapter='${esc(c)}';flashIdx=0;renderFlash()">${esc(c)}</button>`).join("")}</div>
+    ${cur? `
+    <div class="muted">第 ${flashIdx+1} / ${flashQueue.length} 张 · 点卡片翻面</div>
+    <div id="flash" onclick="this.classList.toggle('flip')">
+      <div id="flashInner">
+        <div class="face front"><span class="tag">${esc(cur.subject)} · ${esc(cur.chapter)}</span>${esc(cur.front)}</div>
+        <div class="face back"><span class="tag">${esc(cur.subject)} · ${esc(cur.chapter)}</span>${esc(cur.back)}</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="act primary" onclick="flashNext(true)">认识 ✓</button>
+      <button class="act" onclick="flashNext(false)">不认识，稍后再过一遍</button>
+    </div>` : `<div class="card muted">这个分类下还没有闪卡。</div>`}`;
+}
+function flashNext(know){
+  if(!know && flashQueue.length > 1){
+    const [cur] = flashQueue.splice(flashIdx, 1);
+    flashQueue.push(cur);
+    // 队列顺序变化后直接重渲染当前张（简化处理：回到第一张）
+    flashIdx = 0;
+  }else{
+    flashIdx = (flashIdx + 1) % Math.max(1, flashQueue.length);
+  }
+  renderFlash();
+}
+
+/* ---------- 错因分析（分布 + 怎么改） ---------- */
+const FIX_TIPS = {
+  "概念不清":"回导图点对应知识点，先默写定义和适用条件，再做同类题；概念题先说清「为什么」再动笔。",
+  "计算失误":"草稿分区书写，关键步骤回代检验；积分结果求导验算，符号和上下限单独核对。",
+  "方法不会":"按题型归纳方法清单（如极限七种未定式各对应什么方法），同类题连做 3 道变式。",
+  "审题错误":"动笔前圈条件、写清已知与所求，再列式；做完回看题目问的是什么。",
+  "记忆遗忘":"把对应知识点做成闪卡高频刷，认识间隔拉长、不认识回队尾。"
+};
+function renderError(){
+  const counts = {};
+  DATA.mistakes.forEach(m => counts[m.errorReason] = (counts[m.errorReason]||0)+1);
+  const rows = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const max = Math.max(1, ...rows.map(r=>r[1]));
+  $("#tab-error").innerHTML =
+    `<div class="card"><b>错因分布</b>（共 ${DATA.mistakes.length} 道示例错题）` +
+    rows.map(([name,n]) => `
+      <div class="erow"><span class="name">${esc(name)}</span>
+        <div class="bar"><i style="width:${n/max*100}%"></i></div>
+        <span class="num">${n} 道</span></div>`).join("") +
+    `</div>
+     <div class="card"><b>怎么改 · 按优先级</b>` +
+    rows.map(([name,n],i) => `
+      <p><b>${i+1}. ${esc(name)}（${n} 道）</b><br>
+      <span class="muted">${esc(FIX_TIPS[name]||"")}</span></p>`).join("") +
+    `</div>`;
+}
+
+/* ---------- 可拖动小奶蛙（CSS/SVG 像素小蛙） ---------- */
+(function(){
+  const frog = $("#frog"), bubble = $("#bubble");
+  frog.innerHTML = `
+  <svg viewBox="0 0 64 64" width="64" height="64" shape-rendering="crispEdges">
+    <rect x="14" y="26" width="36" height="26" rx="10" fill="#f7e7a1"/>
+    <rect x="10" y="34" width="8" height="14" rx="4" fill="#f7e7a1"/>
+    <rect x="46" y="34" width="8" height="14" rx="4" fill="#f7e7a1"/>
+    <rect x="16" y="14" width="12" height="14" rx="6" fill="#f7e7a1"/>
+    <rect x="36" y="14" width="12" height="14" rx="6" fill="#f7e7a1"/>
+    <circle cx="22" cy="21" r="3.4" fill="#2e3a34"/>
+    <circle cx="42" cy="21" r="3.4" fill="#2e3a34"/>
+    <circle cx="23.2" cy="19.8" r="1.1" fill="#fff"/>
+    <circle cx="43.2" cy="19.8" r="1.1" fill="#fff"/>
+    <ellipse cx="17" cy="38" rx="4.5" ry="3" fill="#f6c6b8"/>
+    <ellipse cx="47" cy="38" rx="4.5" ry="3" fill="#f6c6b8"/>
+    <path d="M26 40 Q32 45 38 40" stroke="#2e3a34" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <rect x="26" y="46" width="12" height="9" rx="2" fill="#3a3a3a"/>
+    <rect x="28" y="48" width="8" height="5" fill="#bfe3ff"/>
+  </svg>`;
+  const phrases = ["加油！今天也要拿下它 🐸","刷完今日复习就休息",
+    "错题是宝藏，挖一挖","目标院校见！","累了就歇五分钟，别硬撑",
+    "概念先行，计算随后","你已经比昨天强了"];
+  let phraseIdx = 0, drag = null, moved = false;
+  try{
+    const saved = JSON.parse(localStorage.getItem("frogPos")||"null");
+    if(saved){ frog.style.left = saved.x+"px"; frog.style.top = saved.y+"px";
+      frog.style.right = "auto"; frog.style.bottom = "auto"; }
+  }catch(e){}
+  frog.addEventListener("pointerdown", e => {
+    drag = {dx:e.clientX-frog.offsetLeft, dy:e.clientY-frog.offsetTop};
+    moved = false; frog.setPointerCapture(e.pointerId);
+  });
+  frog.addEventListener("pointermove", e => {
+    if(!drag) return;
+    const x = Math.min(innerWidth-70, Math.max(0, e.clientX-drag.dx));
+    const y = Math.min(innerHeight-70, Math.max(0, e.clientY-drag.dy));
+    if(Math.abs(x-frog.offsetLeft)+Math.abs(y-frog.offsetTop) > 3) moved = true;
+    frog.style.left = x+"px"; frog.style.top = y+"px";
+    frog.style.right = "auto"; frog.style.bottom = "auto";
+    bubble.style.display = "none";
+  });
+  frog.addEventListener("pointerup", () => {
+    if(drag && moved){
+      try{ localStorage.setItem("frogPos",
+        JSON.stringify({x:frog.offsetLeft, y:frog.offsetTop})); }catch(e){}
+    }else if(drag){
+      bubble.textContent = phrases[phraseIdx++ % phrases.length];
+      bubble.style.display = "block";
+      bubble.style.left = Math.max(8, frog.offsetLeft-90)+"px";
+      bubble.style.top = Math.max(8, frog.offsetTop-52)+"px";
+      setTimeout(()=> bubble.style.display = "none", 2600);
+    }
+    drag = null;
+  });
+})();
+
+/* ---------- 初始化 ---------- */
+renderProgress(); renderBook(); renderReview(); renderFlash(); renderError();
+showTab("progress");
+</script>
+</body>
+</html>
