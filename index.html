@@ -110,6 +110,23 @@
   .ans{display:none;background:#fbf4df;border-radius:10px;padding:10px 12px;margin-top:8px;
     font-size:14px;line-height:1.6}
   .ans.show{display:block}
+
+  /* 问答疑面板 */
+  #qaMask{position:fixed;inset:0;background:rgba(46,58,52,.45);z-index:60;display:none}
+  #qaPanel{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(640px,100%);
+    max-height:88vh;overflow:auto;background:var(--card);z-index:61;display:none;
+    border-radius:20px 20px 0 0;padding:16px;box-shadow:0 -8px 30px rgba(0,0,0,.2)}
+  #qaPanel.open,#qaMask.open{display:block}
+  #qaPanel h3{margin:0 0 4px}
+  .qaRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  #qaPreviewWrap{position:relative;display:none;margin:10px 0;touch-action:none}
+  #qaPreview{width:100%;border:1px solid var(--line);border-radius:12px;display:block}
+  #qaCropBox{position:absolute;border:2px dashed var(--red);background:rgba(200,85,61,.15);display:none}
+  #qaQuestion{width:100%;min-height:70px;border:1px solid var(--line);border-radius:12px;
+    padding:10px;font-size:15px;font-family:inherit;resize:vertical}
+  .qaItem{border-top:1px solid var(--line);padding:10px 0;font-size:14px;line-height:1.6}
+  .qaItem img{max-width:180px;border-radius:8px;border:1px solid var(--line);display:block;margin:6px 0}
+  #frog.longpress{animation:none;transform:scale(1.15)}
   @media (orientation:landscape) and (min-width:700px){
     #mapWrap{height:72vh}
   }
@@ -131,7 +148,27 @@
   <section id="tab-error"></section>
 </main>
 <div id="bubble"></div>
-<div id="frog" title="拖我，点我加油"></div>
+
+<div id="qaMask"></div>
+<div id="qaPanel" role="dialog" aria-label="问答疑">
+  <h3>🐸 问答疑（演示版）</h3>
+  <div class="muted">截取当前画面、框选重点、写下问题。静态模板只能演示流程；
+  完整版在 Muse 里由智能体看图答疑、写回回答并提醒你。</div>
+  <div class="qaRow">
+    <button class="act primary" id="qaShot">📷 截取当前画面</button>
+    <label class="act" style="display:inline-block">从相册上传
+      <input type="file" id="qaUpload" accept="image/*" hidden></label>
+    <button class="act" id="qaCropBtn" disabled>框选裁剪</button>
+    <button class="act" id="qaClose" style="margin-left:auto">关闭 ✕</button>
+  </div>
+  <div id="qaPreviewWrap"><img id="qaPreview" alt="截图预览"><div id="qaCropBox"></div></div>
+  <div class="muted" id="qaHint"></div>
+  <textarea id="qaQuestion" placeholder="写下你的问题，例如：这一步为什么可以这样化简？"></textarea>
+  <div class="qaRow"><button class="act primary" id="qaSend">发送提问</button></div>
+  <b>历史提问（演示）</b>
+  <div id="qaHistory"><div class="muted">还没有提问，长按小奶蛙随时呼出我。</div></div>
+</div>
+<div id="frog" title="拖我 · 点我加油 · 长按问答疑"></div>
 
 <script>
 /* ================= DATA：换成你自己的数据（示例） ================= */
@@ -548,7 +585,7 @@ function renderError(){
   const phrases = ["加油！今天也要拿下它 🐸","刷完今日复习就休息",
     "错题是宝藏，挖一挖","目标院校见！","累了就歇五分钟，别硬撑",
     "概念先行，计算随后","你已经比昨天强了"];
-  let phraseIdx = 0, drag = null, moved = false;
+  let phraseIdx = 0, drag = null, moved = false, pressTimer = null, longPressed = false;
   try{
     const saved = JSON.parse(localStorage.getItem("frogPos")||"null");
     if(saved){ frog.style.left = saved.x+"px"; frog.style.top = saved.y+"px";
@@ -556,18 +593,26 @@ function renderError(){
   }catch(e){}
   frog.addEventListener("pointerdown", e => {
     drag = {dx:e.clientX-frog.offsetLeft, dy:e.clientY-frog.offsetTop};
-    moved = false; frog.setPointerCapture(e.pointerId);
+    moved = false; longPressed = false; frog.setPointerCapture(e.pointerId);
+    pressTimer = setTimeout(() => {
+      if(!moved){ longPressed = true; frog.classList.add("longpress");
+        if(navigator.vibrate) navigator.vibrate(30);
+        openQa(); setTimeout(()=>frog.classList.remove("longpress"), 300); }
+    }, 500);
   });
   frog.addEventListener("pointermove", e => {
     if(!drag) return;
     const x = Math.min(innerWidth-70, Math.max(0, e.clientX-drag.dx));
     const y = Math.min(innerHeight-70, Math.max(0, e.clientY-drag.dy));
-    if(Math.abs(x-frog.offsetLeft)+Math.abs(y-frog.offsetTop) > 3) moved = true;
+    if(Math.abs(x-frog.offsetLeft)+Math.abs(y-frog.offsetTop) > 8){
+      moved = true; clearTimeout(pressTimer); }
     frog.style.left = x+"px"; frog.style.top = y+"px";
     frog.style.right = "auto"; frog.style.bottom = "auto";
     bubble.style.display = "none";
   });
   frog.addEventListener("pointerup", () => {
+    clearTimeout(pressTimer);
+    if(longPressed){ drag = null; return; }
     if(drag && moved){
       try{ localStorage.setItem("frogPos",
         JSON.stringify({x:frog.offsetLeft, y:frog.offsetTop})); }catch(e){}
@@ -581,6 +626,149 @@ function renderError(){
     drag = null;
   });
 })();
+
+
+/* ---------- 问答疑面板（静态演示版） ---------- */
+let qaShotData = "", qaCropMode = false, qaHistory = [];
+try{ qaHistory = JSON.parse(localStorage.getItem("qaHistory")||"[]"); }catch(e){}
+function openQa(){
+  $("#qaMask").classList.add("open"); $("#qaPanel").classList.add("open");
+  renderQaHistory();
+}
+function closeQa(){
+  $("#qaMask").classList.remove("open"); $("#qaPanel").classList.remove("open");
+}
+$("#qaClose").onclick = closeQa;
+$("#qaMask").onclick = closeQa;
+
+/* 截取当前画面：克隆 DOM + 内联样式 -> SVG foreignObject -> canvas。
+   闪卡 3D 翻转（rotateY）在合成时会被压成左右镜像，克隆时先拍平：
+   只保留正对用户的一面并去掉其 rotateY。 */
+async function captureScreen(){
+  const clone = document.body.cloneNode(true);
+  ["qaPanel","qaMask","frog","bubble"].forEach(id => {
+    const el = clone.querySelector("#"+id); if(el) el.remove();
+  });
+  const flash = clone.querySelector("#flash");
+  if(flash){
+    const flipped = flash.classList.contains("flip");
+    const inner = flash.querySelector("#flashInner");
+    if(inner) inner.style.transform = "none";
+    const front = flash.querySelector(".face.front");
+    const back = flash.querySelector(".face.back");
+    if(front) front.style.display = flipped ? "none" : "flex";
+    if(back){ back.style.display = flipped ? "flex" : "none";
+      back.style.transform = "none"; }
+  }
+  clone.querySelectorAll("script").forEach(el => el.remove());
+  const style = document.createElement("style");
+  style.textContent = document.querySelector("style").textContent;
+  clone.insertBefore(style, clone.firstChild);
+  const w = document.documentElement.clientWidth;
+  const h = Math.min(document.documentElement.scrollHeight, innerHeight);
+  clone.style.width = w + "px"; clone.style.margin = "0";
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">` +
+    `<foreignObject width="100%" height="100%">` +
+    new XMLSerializer().serializeToString(clone) + `</foreignObject></svg>`;
+  const img = new Image();
+  await new Promise((res, rej) => {
+    img.onload = res; img.onerror = rej;
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  });
+  const scale = Math.min(3, Math.max(2, devicePixelRatio || 2));
+  const canvas = document.createElement("canvas");
+  canvas.width = w * scale; canvas.height = h * scale;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#f6f1e7"; ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.92);
+}
+function setQaShot(dataUrl){
+  qaShotData = dataUrl;
+  $("#qaPreview").src = dataUrl;
+  $("#qaPreviewWrap").style.display = "block";
+  $("#qaCropBtn").disabled = false;
+  $("#qaHint").textContent = "截图就绪，可点「框选裁剪」拖框选重点，或直接提问。";
+}
+$("#qaShot").onclick = async () => {
+  closeQa();
+  await new Promise(r => setTimeout(r, 120));
+  try{ setQaShot(await captureScreen()); }
+  catch(e){ $("#qaHint").textContent = "自动截屏被浏览器拦住了，改从相册上传截图吧。"; }
+  openQa();
+};
+$("#qaUpload").onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  const reader = new FileReader();
+  reader.onload = () => setQaShot(reader.result);
+  reader.readAsDataURL(f);
+};
+/* 框选裁剪：在原图分辨率上裁 */
+$("#qaCropBtn").onclick = () => {
+  qaCropMode = !qaCropMode;
+  $("#qaCropBtn").textContent = qaCropMode ? "拖框选重点，松手完成" : "框选裁剪";
+  $("#qaHint").textContent = qaCropMode ? "在截图上拖动框选重点区域。" : "";
+};
+(function(){
+  const wrap = $("#qaPreviewWrap"), box = $("#qaCropBox");
+  let start = null;
+  wrap.addEventListener("pointerdown", e => {
+    if(!qaCropMode) return;
+    const r = wrap.getBoundingClientRect();
+    start = {x:e.clientX-r.left, y:e.clientY-r.top, r};
+    box.style.display = "block";
+  });
+  wrap.addEventListener("pointermove", e => {
+    if(!start) return;
+    const x = e.clientX-start.r.left, y = e.clientY-start.r.top;
+    box.style.left = Math.min(start.x,x)+"px"; box.style.top = Math.min(start.y,y)+"px";
+    box.style.width = Math.abs(x-start.x)+"px"; box.style.height = Math.abs(y-start.y)+"px";
+  });
+  wrap.addEventListener("pointerup", e => {
+    if(!start) return;
+    const x2 = e.clientX-start.r.left, y2 = e.clientY-start.r.top;
+    const rx = Math.min(start.x,x2)/start.r.width, ry = Math.min(start.y,y2)/start.r.height;
+    const rw = Math.abs(x2-start.x)/start.r.width, rh = Math.abs(y2-start.y)/start.r.height;
+    start = null; box.style.display = "none"; qaCropMode = false;
+    $("#qaCropBtn").textContent = "框选裁剪";
+    if(rw < 0.03 || rh < 0.03) return;
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = img.naturalWidth*rw; c.height = img.naturalHeight*rh;
+      c.getContext("2d").drawImage(img,
+        img.naturalWidth*rx, img.naturalHeight*ry, c.width, c.height,
+        0, 0, c.width, c.height);
+      setQaShot(c.toDataURL("image/jpeg", 0.92));
+    };
+    img.src = qaShotData;
+  });
+})();
+function renderQaHistory(){
+  $("#qaHistory").innerHTML = qaHistory.length
+    ? qaHistory.map(it => `<div class="qaItem"><b>问：</b>${esc(it.q)}
+        ${it.img? `<img src="${it.img}" alt="提问截图">`:""}
+        <div><b>答：</b>${esc(it.a)}</div>
+        <div class="muted">${esc(it.time)}</div></div>`).join("")
+    : `<div class="muted">还没有提问，长按小奶蛙随时呼出我。</div>`;
+}
+$("#qaSend").onclick = () => {
+  const q = $("#qaQuestion").value.trim();
+  if(!q && !qaShotData){ $("#qaHint").textContent = "先截个图或写下问题吧。"; return; }
+  qaHistory.unshift({
+    q: q || "（看图提问）", img: qaShotData,
+    a: "这是静态模板的演示回复。完整版在 Muse 里：智能体会看图理解你的问题、" +
+       "结合你的错题与进度答疑，回答写回面板并由小奶蛙提醒你，还能追问。",
+    time: new Date().toLocaleString()
+  });
+  qaHistory = qaHistory.slice(0, 20);
+  try{ localStorage.setItem("qaHistory", JSON.stringify(
+    qaHistory.map(it => ({...it, img:""})))); }catch(e){}
+  $("#qaQuestion").value = ""; qaShotData = "";
+  $("#qaPreviewWrap").style.display = "none";
+  $("#qaCropBtn").disabled = true;
+  renderQaHistory();
+};
 
 /* ---------- 初始化 ---------- */
 renderProgress(); renderBook(); renderReview(); renderFlash(); renderError();
