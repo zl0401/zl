@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>苯胺两级流化床 · 可交互展示图</title>
+<style>
+  :root{
+    --bg:#101820; --panel:#182635; --panel2:#1e3042; --ink:#e8f1f8; --muted:#9db4c6;
+    --cyan:#2fd4c4; --cyan2:#59b7ff; --orange:#ff9a3d; --red:#ff5a5a; --line:#2c4358;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--ink);
+    font-family:"Source Han Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+    padding:18px; max-width:1180px; margin:0 auto;}
+  h1{font-size:24px; font-weight:700; letter-spacing:.5px;}
+  h1 .sub{display:block; font-size:13px; color:var(--muted); font-weight:400; margin-top:4px;}
+  .tabs{display:flex; gap:8px; flex-wrap:wrap; margin:16px 0 14px;}
+  .tab{border:1px solid var(--line); background:var(--panel); color:var(--muted);
+    padding:9px 16px; border-radius:999px; cursor:pointer; font-size:15px; transition:.2s;}
+  .tab.on{background:var(--cyan); color:#06231f; border-color:var(--cyan); font-weight:700;}
+  .page{display:none; background:var(--panel); border:1px solid var(--line);
+    border-radius:16px; padding:20px;}
+  .page.on{display:block;}
+  .page h2{font-size:20px; margin-bottom:6px;}
+  .page .desc{color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:14px;}
+  .grid{display:grid; grid-template-columns:1.5fr 1fr; gap:18px;}
+  @media(max-width:820px){.grid{grid-template-columns:1fr;}}
+  canvas{width:100%; height:auto; background:#0c141d; border:1px solid var(--line); border-radius:12px;}
+  .ctl{background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:16px;}
+  .ctl label{display:flex; justify-content:space-between; font-size:14px; color:var(--muted); margin:12px 0 6px;}
+  .ctl label b{color:var(--cyan); font-variant-numeric:tabular-nums; font-size:16px;}
+  .ctl label b.warn{color:var(--red);}
+  input[type=range]{width:100%; accent-color:var(--cyan); height:28px;}
+  .readout{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;}
+  .ro{background:#0c141d; border:1px solid var(--line); border-radius:10px; padding:10px 12px;}
+  .ro .k{font-size:12px; color:var(--muted);}
+  .ro .v{font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; margin-top:2px;}
+  .ro .v small{font-size:12px; color:var(--muted); font-weight:400;}
+  .ro.hot .v{color:var(--orange);} .ro.cool .v{color:var(--cyan2);}
+  .note{font-size:12.5px; color:var(--muted); line-height:1.7; margin-top:14px;
+    border-top:1px dashed var(--line); padding-top:10px;}
+  .toggle{display:flex; gap:8px; margin-bottom:12px;}
+  .toggle button{flex:1; padding:10px; border-radius:10px; border:1px solid var(--line);
+    background:#0c141d; color:var(--muted); font-size:15px; cursor:pointer;}
+  .toggle button.on{background:var(--orange); color:#2b1600; border-color:var(--orange); font-weight:700;}
+  .bar-row{margin:10px 0;}
+  .bar-row .lab{display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-bottom:4px;}
+  .bar{height:16px; background:#0c141d; border:1px solid var(--line); border-radius:8px; overflow:hidden;}
+  .bar i{display:block; height:100%; transition:width .25s;}
+  .status{font-size:13px; margin-top:4px;}
+  footer{color:var(--muted); font-size:12.5px; margin-top:16px; line-height:1.7;}
+  /* ---- 操控台 ---- */
+  .console{background:linear-gradient(180deg,#22384e,#162636); border:1px solid var(--line);
+    border-radius:14px; padding:14px 14px 10px; margin-bottom:12px;}
+  .console h3{font-size:15px; letter-spacing:2px; color:var(--cyan); margin-bottom:10px;}
+  .console h3 span{color:var(--muted); font-size:12px; letter-spacing:0;}
+  .controls{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; text-align:center;}
+  .ctrl .name{font-size:12.5px; color:var(--muted); margin-top:6px; line-height:1.4;}
+  .ctrl .val{font-size:15px; font-weight:700; color:var(--cyan); font-variant-numeric:tabular-nums;}
+  .lever-wrap{height:118px; display:flex; justify-content:center; align-items:center;}
+  .lever{writing-mode:vertical-lr; direction:rtl; width:34px; height:112px; accent-color:var(--orange); cursor:grab;}
+  .knob{width:76px; height:76px; margin:20px auto 2px; border-radius:50%; cursor:grab; position:relative;
+    background:radial-gradient(circle at 35% 30%,#3d5a74,#162636 70%);
+    border:3px solid #4a6a86; box-shadow:0 4px 10px rgba(0,0,0,.5), inset 0 2px 3px rgba(255,255,255,.25);
+    touch-action:none; user-select:none;}
+  .knob::after{content:""; position:absolute; left:50%; top:6px; width:6px; height:24px;
+    margin-left:-3px; border-radius:3px; background:var(--orange);}
+  .knob:active{cursor:grabbing;}
+  .ticks{font-size:10.5px; color:var(--muted); display:flex; justify-content:space-between; padding:0 6px;}
+  .alarm{display:none; margin-top:10px; padding:9px 12px; border-radius:10px; font-size:14px; font-weight:700;}
+  .alarm.red{display:block; background:rgba(255,90,90,.16); color:#ff8a8a; border:1px solid var(--red);}
+  .alarm.amber{display:block; background:rgba(255,154,61,.14); color:#ffb26b; border:1px solid var(--orange);}
+  .alarm.ok{display:block; background:rgba(47,212,196,.12); color:var(--cyan); border:1px solid var(--cyan);}
+  .estop{width:100%; margin-top:10px; padding:10px; border-radius:10px; border:2px solid var(--red);
+    background:rgba(255,90,90,.12); color:#ff8a8a; font-size:15px; font-weight:700; cursor:pointer;}
+  .estop.on{background:var(--red); color:#fff;}
+  #trend{width:100%; height:74px; margin-top:10px;}
+</style>
+</head>
+<body>
+<h1>1 万吨/年苯胺两级流化床反应器
+  <span class="sub">可交互展示图 · 拖动滑杆实时重算 · 数据源：设计计算书 v3（复核修订版）· 动画为示意，非 CFD</span>
+</h1>
+
+<div class="tabs">
+  <button class="tab on" data-p="p1">① 反应器总览</button>
+  <button class="tab" data-p="p2">② 温度—转化率</button>
+  <button class="tab" data-p="p3">③ 盘管移热</button>
+  <button class="tab" data-p="p4">④ 流化状态</button>
+</div>
+
+<!-- ① 总览 -->
+<section class="page on" id="p1">
+  <h2>单器双密相区：第二分布板把返混关在段内</h2>
+  <p class="desc">气体自下而上穿过两段密相区：一级 258 ℃ 完成 90% 转化，二级 275 ℃ 提温补到 99%。
+  切换到「单级」看气泡旁路与固相返混如何把未反应硝基苯带出床层。</p>
+  <div class="grid">
+    <canvas id="cv1" width="640" height="560"></canvas>
+    <div>
+      <div class="toggle">
+        <button id="btnTwo" class="on">两级（本设计）</button>
+        <button id="btnOne">单级（对照）</button>
+      </div>
+      <div class="console">
+        <h3>反应器操控台 <span>拉杆上下推 · 旋钮上下拖 · 时间加速示意</span></h3>
+        <div class="controls">
+          <div class="ctrl">
+            <div class="lever-wrap"><input class="lever" type="range" id="ctlFeed" min="50" max="130" step="1" value="100"></div>
+            <div class="val" id="valFeed">100%</div><div class="name">硝基苯进料阀</div>
+          </div>
+          <div class="ctrl">
+            <div class="knob" id="knobH2"></div>
+            <div class="ticks"><span>5</span><span>15</span></div>
+            <div class="val" id="valH2">9.26</div><div class="name">循环氢旋钮<br>H₂/NB</div>
+          </div>
+          <div class="ctrl">
+            <div class="lever-wrap"><input class="lever" type="range" id="ctlCool" min="0" max="130" step="1" value="100"></div>
+            <div class="val" id="valCool">100%</div><div class="name">冷却水阀<br>（温控微调）</div>
+          </div>
+          <div class="ctrl">
+            <div class="knob" id="knobHeat"></div>
+            <div class="ticks"><span>0</span><span>120kW</span></div>
+            <div class="val" id="valHeat">27 kW</div><div class="name">级间加热旋钮</div>
+          </div>
+        </div>
+        <div class="alarm ok" id="alarm">运行平稳 · 设计点</div>
+        <canvas id="trend" width="520" height="74"></canvas>
+        <button class="estop" id="btnStop">⏻ 紧急停车（切断进料）</button>
+      </div>
+      <div class="readout">
+        <div class="ro cool"><div class="k">一级温度 / 转化率</div><div class="v" id="roT1">258 ℃ · 90.0%</div></div>
+        <div class="ro hot"><div class="k">二级温度 / 总转化率</div><div class="v" id="roT2">275 ℃ · 99.0%</div></div>
+        <div class="ro"><div class="k">苯胺产量</div><div class="v" id="roProd">1,250 <small>kg/h</small></div></div>
+        <div class="ro"><div class="k">粗苯胺含硝基苯</div><div class="v" id="roNB">1.32 <small>wt%</small></div></div>
+        <div class="ro"><div class="k">总放热 / 移热</div><div class="v" id="roQ">1,746 <small>kW</small></div></div>
+        <div class="ro"><div class="k">表观气速</div><div class="v" id="roU">0.25 <small>m/s</small></div></div>
+      </div>
+      <p class="note" id="note1">两级：第二分布板抑制段间气固返混，二级局部氢油比被抬高，
+      低浓度硝基苯在 275 ℃ 继续深度转化（Diao et al., 2005 双层流化床实验结论；
+      结构对应清华授权专利 CN1216853C）。操控模型：拟一级动力学积分求转化率 +
+      两床热量衡算求温度（热惯性加速示意），设计点与计算书一致。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ② 温度—转化率 -->
+<section class="page" id="p2">
+  <h2>90% 分割点不是装量最优，而是热安全与选择性的选择</h2>
+  <p class="desc">拖动一级转化率 X₁ 与二级温度，实时看两级装量和热负荷如何此消彼长。
+  二级温度超过 280 ℃ 进入树脂化风险区（兰州石化工业运行界限）。</p>
+  <div class="grid">
+    <canvas id="cv2" width="640" height="440"></canvas>
+    <div class="ctl">
+      <label>一级转化率 X₁ <b id="vX1">90%</b></label>
+      <input type="range" id="sX1" min="50" max="95" step="1" value="90">
+      <label>二级温度 T₂ <b id="vT2">275 ℃</b></label>
+      <input type="range" id="sT2" min="250" max="285" step="1" value="275">
+      <div class="readout">
+        <div class="ro cool"><div class="k">一级装量 W₁（258 ℃）</div><div class="v" id="roW1">4,173 <small>kg</small></div></div>
+        <div class="ro hot"><div class="k">二级装量 W₂</div><div class="v" id="roW2">2,830 <small>kg</small></div></div>
+        <div class="ro"><div class="k">总装量</div><div class="v" id="roWt">7,003 <small>kg</small></div></div>
+        <div class="ro"><div class="k">单床最大放热</div><div class="v" id="roQmax">1,587 <small>kW</small></div></div>
+      </div>
+      <div class="bar-row"><div class="lab"><span>一级热负荷 Q₁</span><span id="labQ1"></span></div>
+        <div class="bar"><i id="barQ1" style="background:var(--cyan2)"></i></div></div>
+      <div class="bar-row"><div class="lab"><span>二级热负荷 Q₂</span><span id="labQ2"></span></div>
+        <div class="bar"><i id="barQ2" style="background:var(--orange)"></i></div></div>
+      <p class="note">模型：拟一级表观动力学 r′ = k₀·e<sup>−E/RT</sup>·p<sub>NB</sub>（E = 50 kJ/mol），
+      指前因子由一级 WHSV = 0.4 h⁻¹ 标定，PFR 积分求装量——教学简化模型，非独立实测动力学。
+      X₁ = 50% 时总装量更省、两床热负荷均衡，但把一半硝基苯送进高温二级，积碳与飞温风险陡增。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ③ 移热 -->
+<section class="page" id="p3">
+  <h2>1,746 kW 反应热必须靠床内盘管带走</h2>
+  <p class="desc">绝热温升约 1,030 K，内冷不是可选项。拖动总传热系数 U，看盘管面积如何变化；
+  文献中流化床埋管 U 约 220~340 W/(m²·K)，设计取 300 并留裕量。</p>
+  <div class="grid">
+    <canvas id="cv3" width="640" height="440"></canvas>
+    <div class="ctl">
+      <label>总传热系数 U <b id="vU">300 W/(m²·K)</b></label>
+      <input type="range" id="sU" min="200" max="500" step="5" value="300">
+      <div class="readout">
+        <div class="ro cool"><div class="k">一级盘管面积（ΔT<sub>m</sub>=217.8 K）</div><div class="v" id="roA1">24.28 <small>m²</small></div></div>
+        <div class="ro hot"><div class="k">二级盘管面积（ΔT<sub>m</sub>=234.9 K）</div><div class="v" id="roA2">2.25 <small>m²</small></div></div>
+        <div class="ro"><div class="k">总面积</div><div class="v" id="roAt">26.53 <small>m²</small></div></div>
+        <div class="ro"><div class="k">一级热流密度</div><div class="v" id="roFlux">65.4 <small>kW/m²</small></div></div>
+      </div>
+      <p class="note">冷却水 30 → 50 ℃，水量 75.2 t/h。反应热按气相标准焓 −468.2 kJ/mol
+      （Morisse et al., 2021）；若按 −544.28 kJ/mol sizing，面积 30.85 m²，
+      相当于有效 U ≈ 257 W/(m²·K) 的保守设计。盘管走循环水，
+      蒸汽在装置余热回收段副产——盘管直接产 1.8 MPa 蒸汽需约 111.5 m²，不经济。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ④ 流化 -->
+<section class="page" id="p4">
+  <h2>0.25 m/s：主体颗粒流化良好，细粉靠旋风返料</h2>
+  <p class="desc">拖动表观气速，看 75 / 180 / 300 μm 三档粒径各自的流化数 u/u<sub>mf</sub>
+  与带出状态。设计气速锚定工业流化床约 0.30 m/s 量级。</p>
+  <div class="grid">
+    <canvas id="cv4" width="640" height="440"></canvas>
+    <div class="ctl">
+      <label>表观气速 u <b id="vUgas">0.25 m/s</b></label>
+      <input type="range" id="sUgas" min="1" max="40" step="1" value="25">
+      <div id="fluidRows"></div>
+      <p class="note">u<sub>mf</sub> 由 Wen–Yu 式、u<sub>t</sub> 由 Clift 曳力式计算
+      （入口气体物性，ρ<sub>p</sub> = 916 kg/m³）。75 μm 细粉 u &gt; u<sub>t</sub> 必被带出，
+      靠旋风分离返料；300 μm 粗粒流化数偏低，宽粒度分布必然偏析——
+      这是设计中明示的风险项。Geldart B 类鼓泡床。</p>
+    </div>
+  </div>
+</section>
+
+<footer>数据源：设计计算书 v3（复核修订版）及复核报告；文献：Diao et al. 2005、Morisse et al. 2021、
+CN1216853C、CN101016247A。动画为原理示意，非 CFD 模拟。</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on'); $(t.dataset.p).classList.add('on');
+});
+
+/* ---------- ① 总览动画 ---------- */
+const cv1=$('cv1'), g1=cv1.getContext('2d');
+let twoStage=true;
+$('btnTwo').onclick=()=>setMode(true);
+$('btnOne').onclick=()=>setMode(false);
+function setMode(two){
+  twoStage=two;
+  $('btnTwo').classList.toggle('on',two);
+  $('btnOne').classList.toggle('on',!two);
+  $('note1').textContent=two
+    ?'两级：第二分布板抑制段间气固返混，二级局部氢油比被抬高，低浓度硝基苯在 275 ℃ 继续深度转化（Diao et al., 2005；结构对应清华授权专利 CN1216853C）。'
+    :'单级：气泡旁路 + 固相返混使部分硝基苯短路出床，工业单段床转化率约 99.6%~99.7%，粗苯胺硝基苯达数百 ppm，达不到 MDI 级 <1 ppm（CN1216853C 背景技术）。*单级数值须更高装量/温度换取。';
+}
+const parts=[], bubbles=[];
+for(let i=0;i<260;i++)parts.push({x:190+Math.random()*260,y:120+Math.random()*380,r:1.6+Math.random()*2.2,s:.4+Math.random()*1.1,ph:Math.random()*6.28});
+for(let i=0;i<26;i++)bubbles.push({x:205+Math.random()*230,y:130+Math.random()*370,r:5+Math.random()*11,s:.8+Math.random()*1.4});
+function coil(g,x,y,w,h,color){
+  g.strokeStyle=color; g.lineWidth=5; g.lineCap='round'; g.beginPath();
+  const turns=4;
+  for(let i=0;i<=120;i++){
+    const t=i/120, px=x+ (0.5+0.42*Math.sin(t*turns*6.283))*w, py=y+t*h;
+    i?g.lineTo(px,py):g.moveTo(px,py);
+  }
+  g.stroke();
+}
+function draw1(t){
+  const g=g1, W=640,H=560;
+  g.clearRect(0,0,W,H);
+  // vessel
+  g.strokeStyle='#7fa3bd'; g.lineWidth=3;
+  g.beginPath();
+  g.moveTo(180,520); g.lineTo(180,110); g.quadraticCurveTo(180,70,230,62);
+  g.lineTo(410,62); g.quadraticCurveTo(460,70,460,110); g.lineTo(460,520);
+  g.quadraticCurveTo(460,545,320,545); g.quadraticCurveTo(180,545,180,520);
+  g.stroke();
+  // dense zones
+  const z2top=140, zMid=320, zBot=505;
+  g.fillStyle='rgba(255,154,61,.13)';
+  if(twoStage){g.fillRect(183,z2top,274,zMid-z2top);}
+  g.fillStyle='rgba(89,183,255,.13)';
+  g.fillRect(183,twoStage?zMid:z2top,274,zBot-(twoStage?zMid:z2top));
+  // particles
+  parts.forEach(p=>{
+    p.y-=p.s*(twoStage?0.55:0.9);
+    const top=twoStage?z2top+8:z2top+8;
+    if(p.y<top)p.y=zBot-6;
+    if(twoStage&&p.y<zMid&&p.y>zMid-14&&Math.random()<0.94)p.y=zMid+10+Math.random()*30;
+    const x=p.x+Math.sin(t/600+p.ph)*4;
+    g.fillStyle='rgba(232,241,248,.75)';
+    g.beginPath(); g.arc(x,p.y,p.r,0,6.29); g.fill();
+  });
+  // bubbles
+  bubbles.forEach(b=>{
+    b.y-=b.s*1.6;
+    if(b.y<z2top+16){b.y=zBot-14; b.x=205+Math.random()*230;}
+    if(twoStage&&b.y<zMid+16&&b.y>zMid-6){b.r=Math.max(4,b.r*0.55);}
+    g.strokeStyle='rgba(47,212,196,.85)'; g.lineWidth=2;
+    g.beginPath(); g.arc(b.x,b.y,b.r,0,6.29); g.stroke();
+    g.fillStyle='rgba(47,212,196,.12)'; g.fill();
+  });
+  // coils
+  coil(g,215,twoStage?z2top+14:z2top+30,90,twoStage?120:300,'#2fd4c4');
+  coil(g,335,zMid+16,90,150,'#2fd4c4');
+  // distributors
+  function plate(y,label){
+    g.fillStyle='#ff9a3d'; g.fillRect(183,y,274,7);
+    g.fillStyle='#0c141d';
+    for(let x=195;x<450;x+=16){g.beginPath();g.arc(x,y+3.5,2.2,0,6.29);g.fill();}
+    g.fillStyle='#e8f1f8'; g.font='13px sans-serif'; g.fillText(label,468,y+5);
+  }
+  if(twoStage)plate(zMid,'第二分布板');
+  plate(zBot,'第一分布板');
+  // feed / outlet arrows
+  g.strokeStyle='#59b7ff'; g.lineWidth=3;
+  g.beginPath(); g.moveTo(320,560); g.lineTo(320,522); g.stroke();
+  g.beginPath(); g.moveTo(311,534); g.lineTo(320,520); g.lineTo(329,534); g.stroke();
+  g.fillStyle='#59b7ff'; g.font='14px sans-serif';
+  g.fillText('硝基苯 + H₂ 进料',336,548);
+  g.strokeStyle='#ff9a3d';
+  g.beginPath(); g.moveTo(320,62); g.lineTo(320,26); g.stroke();
+  g.beginPath(); g.moveTo(311,40); g.lineTo(320,24); g.lineTo(329,40); g.stroke();
+  g.fillStyle='#ff9a3d'; g.fillText('苯胺 + 水 + 循环氢',336,34);
+  // cyclone sketch
+  g.strokeStyle='#7fa3bd'; g.lineWidth=2.5;
+  g.beginPath(); g.moveTo(492,70); g.lineTo(548,70); g.lineTo(548,120);
+  g.lineTo(520,168); g.lineTo(512,168); g.lineTo(492,120); g.closePath(); g.stroke();
+  g.fillStyle='#9db4c6'; g.font='13px sans-serif'; g.fillText('旋风分离',492,190);
+  g.fillText('细粉返料',492,208);
+  g.strokeStyle='rgba(157,180,198,.6)'; g.setLineDash([4,4]);
+  g.beginPath(); g.moveTo(512,172); g.lineTo(462,300); g.stroke(); g.setLineDash([]);
+  // zone labels
+  g.font='bold 16px sans-serif';
+  if(twoStage){
+    g.fillStyle='#ffb26b'; g.fillText('二级 275 ℃ → 99%',196,z2top+26);
+    g.fillStyle='#8fd0ff'; g.fillText('一级 258 ℃ → 90%',196,zMid+28);
+  }else{
+    g.fillStyle='#8fd0ff'; g.fillText('单段密相区：气泡旁路 + 返混',196,z2top+26);
+    g.fillStyle='#ff5a5a'; g.font='14px sans-serif';
+    g.fillText('未反应硝基苯短路带出 ↑',196,z2top+50);
+  }
+  g.fillStyle='#9db4c6'; g.font='13px sans-serif';
+  g.fillText('冷却盘管',196,(twoStage?zMid:z2top)+52);
+  requestAnimationFrame(draw1);
+}
+requestAnimationFrame(draw1);
+
+/* ---------- ① 操控台仿真 ---------- */
+const sim={feed:1.0, ratio:9.26, cool:1.0, heat:27, T1:258, T2:275, stopped:false};
+const F0b=13.5576, kP258=0.07222, EoR=50000/8.314;
+const kP=T=>kP258*Math.exp(-EoR*(1/(T+273.15)-1/531.15));
+function solveX(Xa,W,T,F0,H0){
+  // I(Xa,X)=F0(X-Xa)+H0 ln((1-Xa)/(1-X)) = kP(T)*W
+  const target=kP(T)*W;
+  let lo=Xa, hi=0.99995;
+  const I=x=>F0*(x-Xa)+H0*Math.log((1-Xa)/(1-x));
+  if(I(hi)<target)return hi;
+  for(let i=0;i<60;i++){const m=(lo+hi)/2; I(m)<target?lo=m:hi=m;}
+  return (lo+hi)/2;
+}
+const hist=[];
+let lastT=performance.now();
+function stepSim(now){
+  const dt=Math.min(0.05,(now-lastT)/1000); lastT=now;
+  const feed=sim.stopped?0:sim.feed;
+  const F0=F0b*feed, H0=F0*sim.ratio;
+  let X1=0,Xt=0;
+  if(feed>0.01){
+    if(twoStage){
+      X1=solveX(0,4173,sim.T1,F0,H0);
+      Xt=solveX(X1,2830,sim.T2,F0,H0);
+    }else{
+      Xt=solveX(0,7003,sim.T1,F0,H0); X1=Xt;
+    }
+  }
+  const QperX=1763.2*feed;
+  const Qg1=QperX*(twoStage?X1:Xt), Qg2=twoStage?QperX*(Xt-X1):0;
+  // cooling valves with DCS temperature trim around lever bias (design U=300)
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const v1=clamp(sim.cool+0.02*(sim.T1-258),0,1.3);
+  const v2=clamp(sim.cool+0.06*(sim.T2-275),0,3);
+  const Qc1=7.284*v1*(sim.T1-40), Qc2=0.675*v2*(sim.T2-40);
+  const Cth=130; // kW/K thermal inertia (accelerated demo)
+  sim.T1+=(Qg1-Qc1)/Cth*dt*8;
+  const Qsens=1.59*feed*(sim.T2-sim.T1); // gas sensible carry-out, =27kW at design
+  sim.T2+=((twoStage?Qg2+sim.heat*(feed>0.01?1:0)-Qsens:0)-Qc2)/Cth*dt*8;
+  sim.T1=Math.max(25,Math.min(420,sim.T1));
+  sim.T2=Math.max(25,Math.min(420,sim.T2));
+  // readouts
+  $('roT1').textContent=sim.T1.toFixed(0)+' ℃ · '+(X1*100).toFixed(1)+'%';
+  $('roT2').textContent=twoStage?sim.T2.toFixed(0)+' ℃ · '+(Xt*100).toFixed(1)+'%':'— · '+(Xt*100).toFixed(1)+'%';
+  const prod=1250*feed*(Xt/0.99);
+  $('roProd').innerHTML=fmt(prod)+' <small>kg/h</small>';
+  const nbWt=feed>0.01?((1-Xt)*1669.1*feed)/Math.max(1,prod+(1-Xt)*1669.1*feed)*100:0;
+  $('roNB').innerHTML=nbWt.toFixed(2)+' <small>wt%</small>';
+  $('roQ').innerHTML=fmt(Qg1+Qg2)+' / '+fmt(Qc1+(twoStage?Qc2:0))+' <small>kW</small>';
+  const u=0.25*feed*(1+sim.ratio)/(1+9.26);
+  $('roU').innerHTML=u.toFixed(2)+' <small>m/s</small>';
+  // alarm
+  const al=$('alarm'); let cls='ok',msg='运行平稳 · 接近设计点';
+  if(sim.stopped){cls='amber';msg='已紧急停车：进料切断，床层降温中';}
+  else if(sim.T2>280||sim.T1>285){cls='red';msg='⚠ 超温：催化剂树脂化/积碳风险，开大冷却水或降进料！';}
+  else if(sim.T1>272){cls='amber';msg='一级温度偏高，注意选择性下降';}
+  else if(Xt<0.985&&feed>0.01){cls='amber';msg='转化率不足：粗苯胺硝基苯超标，提温或降进料';}
+  else if(sim.ratio<7){cls='amber';msg='氢油比偏低：局部缺氢，积碳风险上升';}
+  else if(u>0.34){cls='amber';msg='气速过高：细粉带出加剧，旋风负荷上升';}
+  al.className='alarm '+cls; al.textContent=msg;
+  // trend
+  hist.push({t1:sim.T1,t2:sim.T2,x:Xt});
+  if(hist.length>220)hist.shift();
+  const g=$('trend').getContext('2d');
+  g.clearRect(0,0,520,74);
+  g.strokeStyle='rgba(255,90,90,.55)'; g.setLineDash([4,4]);
+  const y280=74-(280-200)/140*74;
+  g.beginPath(); g.moveTo(0,y280); g.lineTo(520,y280); g.stroke(); g.setLineDash([]);
+  g.fillStyle='#ff8a8a'; g.font='10px sans-serif'; g.fillText('280 ℃',4,y280-3);
+  const line=(key,color)=>{
+    g.strokeStyle=color; g.lineWidth=2; g.beginPath();
+    hist.forEach((h,i)=>{
+      const x=i/219*520, y=74-(h[key]-200)/140*74;
+      i?g.lineTo(x,y):g.moveTo(x,y);
+    }); g.stroke();
+  };
+  line('t1','#59b7ff'); if(twoStage)line('t2','#ff9a3d');
+  requestAnimationFrame(stepSim);
+}
+requestAnimationFrame(stepSim);
+/* levers */
+$('ctlFeed').oninput=e=>{sim.feed=e.target.value/100;$('valFeed').textContent=e.target.value+'%';};
+$('ctlCool').oninput=e=>{sim.cool=e.target.value/100;$('valCool').textContent=e.target.value+'%';};
+/* knobs: vertical drag to rotate */
+function makeKnob(id,min,max,val,fmtFn,onchg){
+  const el=$(id); let v=val;
+  const render=()=>{
+    const ang=-135+(v-min)/(max-min)*270;
+    el.style.transform=`rotate(${ang}deg)`;
+    onchg(v,fmtFn(v));
+  };
+  let sy=null,sv=null;
+  el.addEventListener('pointerdown',e=>{sy=e.clientY;sv=v;el.setPointerCapture(e.pointerId);});
+  el.addEventListener('pointermove',e=>{
+    if(sy===null)return;
+    v=Math.max(min,Math.min(max,sv+(sy-e.clientY)/140*(max-min)));
+    render();
+  });
+  el.addEventListener('pointerup',()=>sy=null);
+  render();
+}
+makeKnob('knobH2',5,15,9.26,v=>v.toFixed(2),(v,s)=>{sim.ratio=v;$('valH2').textContent=s;});
+makeKnob('knobHeat',0,120,27,v=>Math.round(v)+' kW',(v,s)=>{sim.heat=v;$('valHeat').textContent=s;});
+$('btnStop').onclick=()=>{
+  sim.stopped=!sim.stopped;
+  $('btnStop').classList.toggle('on',sim.stopped);
+  $('btnStop').textContent=sim.stopped?'▶ 恢复进料（重新开车）':'⏻ 紧急停车（切断进料）';
+};
+
+/* ---------- ② 温度—转化率 ---------- */
+const F0=13.5576, H0=125.55, P=300000, EoverR=50000/8.314, T1=531.15;
+const kP1=0.07222; // k(258℃)·P, calibrated W1=4173kg at X1=90%
+const Iint=(a,b)=>F0*(b-a)+H0*Math.log((1-a)/(1-b));
+const QperX=1763.2; // kW per unit conversion
+function calc2(){
+  const X1=+$('sX1').value/100, T2=+$('sT2').value;
+  $('vX1').textContent=Math.round(X1*100)+'%';
+  const vT=$('vT2'); vT.textContent=T2+' ℃';
+  vT.classList.toggle('warn',T2>280);
+  const W1=Iint(0,X1)/kP1;
+  const kP2=kP1*Math.exp(-EoverR*(1/(T2+273.15)-1/T1));
+  const W2=Iint(X1,0.99)/kP2;
+  const Q1=QperX*X1, Q2=QperX*(0.99-X1);
+  $('roW1').innerHTML=fmt(W1)+' <small>kg</small>';
+  $('roW2').innerHTML=fmt(W2)+' <small>kg</small>';
+  $('roWt').innerHTML=fmt(W1+W2)+' <small>kg</small>';
+  $('roQmax').innerHTML=fmt(Math.max(Q1,Q2))+' <small>kW</small>';
+  $('labQ1').textContent=fmt(Q1)+' kW';
+  $('labQ2').textContent=fmt(Q2)+' kW';
+  $('barQ1').style.width=(Q1/1763*100)+'%';
+  $('barQ2').style.width=(Q2/1763*100)+'%';
+  draw2(X1,T2,W1,W2);
+}
+function draw2(X1,T2,W1,W2){
+  const g=$('cv2').getContext('2d'), W=640,H=440;
+  g.clearRect(0,0,W,H);
+  const x0=70,x1=600,y0=370,y1=50;
+  // axes: x = T2 250..285, y = total W 5000..10000
+  const X=t=>x0+(t-250)/35*(x1-x0), Y=w=>y0-(w-5000)/5000*(y0-y1);
+  g.strokeStyle='#2c4358'; g.lineWidth=1;
+  g.font='12px sans-serif'; g.fillStyle='#9db4c6';
+  for(let w=5000;w<=10000;w+=1000){
+    g.beginPath(); g.moveTo(x0,Y(w)); g.lineTo(x1,Y(w)); g.stroke();
+    g.fillText(fmt(w),18,Y(w)+4);
+  }
+  for(let t=250;t<=285;t+=5){g.fillText(t+'°',X(t)-10,y0+20);}
+  g.fillText('二级温度 T₂',x1-70,y0+40);
+  g.save(); g.translate(16,210); g.rotate(-Math.PI/2);
+  g.fillText('总装量 / kg',-40,0); g.restore();
+  // danger zone
+  g.fillStyle='rgba(255,90,90,.13)';
+  g.fillRect(X(280),y1,x1-X(280),y0-y1);
+  g.fillStyle='#ff5a5a'; g.font='13px sans-serif';
+  g.fillText('>280 ℃ 树脂化',X(280)+6,y1+18);
+  // curves for X1 = 50/70/90
+  [[0.50,'#9db4c6','X₁=50%'],[0.70,'#59b7ff','X₁=70%'],[0.90,'#2fd4c4','X₁=90%（设计）']]
+  .forEach(([x,c,lab])=>{
+    g.strokeStyle=c; g.lineWidth=2.5; g.beginPath();
+    for(let t=250;t<=285;t+=1){
+      const w=Iint(0,x)/kP1 + Iint(x,0.99)/(kP1*Math.exp(-EoverR*(1/(t+273.15)-1/T1)));
+      const px=X(t), py=Y(Math.min(10000,w));
+      t===250?g.moveTo(px,py):g.lineTo(px,py);
+    }
+    g.stroke();
+    const wEnd=Iint(0,x)/kP1+Iint(x,0.99)/(kP1*Math.exp(-EoverR*(1/558.15-1/T1)));
+    g.fillStyle=c; g.font='13px sans-serif';
+    g.fillText(lab,X(283)-118,Y(Math.min(10000,wEnd))-8);
+  });
+  // current point
+  g.fillStyle='#ff9a3d';
+  g.beginPath(); g.arc(X(T2),Y(Math.min(10000,W1+W2)),7,0,6.29); g.fill();
+  g.strokeStyle='#fff'; g.lineWidth=2; g.stroke();
+  g.fillStyle='#e8f1f8'; g.font='bold 14px sans-serif';
+  g.fillText(fmt(W1+W2)+' kg',X(T2)+12,Y(Math.min(10000,W1+W2))-10);
+}
+$('sX1').oninput=calc2; $('sT2').oninput=calc2; calc2();
+
+/* ---------- ③ 移热 ---------- */
+function calc3(){
+  const U=+$('sU').value;
+  $('vU').textContent=U+' W/(m²·K)';
+  const Q1=1586.9,Q2=158.7,L1=217.8,L2=234.9;
+  const A1=Q1*1000/(U*L1), A2=Q2*1000/(U*L2);
+  $('roA1').innerHTML=A1.toFixed(2)+' <small>m²</small>';
+  $('roA2').innerHTML=A2.toFixed(2)+' <small>m²</small>';
+  $('roAt').innerHTML=(A1+A2).toFixed(2)+' <small>m²</small>';
+  $('roFlux').innerHTML=(U*L1/1000).toFixed(1)+' <small>kW/m²</small>';
+  const g=$('cv3').getContext('2d'), W=640,H=440;
+  g.clearRect(0,0,W,H);
+  const x0=70,x1=600,y0=370,y1=50;
+  const X=u=>x0+(u-200)/300*(x1-x0), Y=a=>y0-(a-10)/40*(y0-y1);
+  g.strokeStyle='#2c4358'; g.font='12px sans-serif'; g.fillStyle='#9db4c6';
+  for(let a=10;a<=50;a+=10){
+    g.beginPath(); g.moveTo(x0,Y(a)); g.lineTo(x1,Y(a)); g.stroke();
+    g.fillText(a+' m²',22,Y(a)+4);
+  }
+  for(let u=200;u<=500;u+=50)g.fillText(u,X(u)-12,y0+20);
+  g.fillText('U / W/(m²·K)',x1-90,y0+40);
+  // literature band 220-340
+  g.fillStyle='rgba(47,212,196,.10)';
+  g.fillRect(X(220),y1,X(340)-X(220),y0-y1);
+  g.fillStyle='#2fd4c4'; g.font='13px sans-serif';
+  g.fillText('文献埋管 U 区间 220~340',X(222),y1+18);
+  g.strokeStyle='#59b7ff'; g.lineWidth=3; g.beginPath();
+  for(let u=200;u<=500;u+=5){
+    const a=Q1*1000/(u*L1)+Q2*1000/(u*L2);
+    u===200?g.moveTo(X(u),Y(a)):g.lineTo(X(u),Y(a));
+  }
+  g.stroke();
+  // design point
+  g.fillStyle='#ff9a3d';
+  g.beginPath(); g.arc(X(300),Y(26.53),6,0,6.29); g.fill();
+  g.fillStyle='#e8f1f8'; g.font='13px sans-serif';
+  g.fillText('设计点 300 → 26.53 m²',X(300)+12,Y(26.53)-8);
+  g.fillStyle='#ff9a3d';
+  g.beginPath(); g.arc(X(U),Y(A1+A2),7,0,6.29); g.fill();
+  g.strokeStyle='#fff'; g.lineWidth=2; g.stroke();
+  g.fillStyle='#e8f1f8'; g.font='bold 14px sans-serif';
+  g.fillText((A1+A2).toFixed(1)+' m²',X(U)+12,Y(A1+A2)+18);
+}
+$('sU').oninput=calc3; calc3();
+
+/* ---------- ④ 流化 ---------- */
+const sizes=[
+  {d:75, umf:0.0023, ut:0.183, c:'#ff9a3d'},
+  {d:180,umf:0.0131, ut:0.719, c:'#2fd4c4'},
+  {d:300,umf:0.0362, ut:1.347, c:'#59b7ff'}
+];
+function calc4(){
+  const u=+$('sUgas').value/100;
+  $('vUgas').textContent=u.toFixed(2)+' m/s';
+  $('fluidRows').innerHTML=sizes.map(s=>{
+    const n=u/s.umf, carried=u>s.ut, fluid=u>s.umf;
+    const st=!fluid?'<span style="color:#ff5a5a">未流化（死床）</span>'
+      :carried?'<span style="color:#ff9a3d">被带出 → 旋风返料</span>'
+      :'<span style="color:#2fd4c4">流化良好</span>';
+    return `<div class="bar-row">
+      <div class="lab"><span style="color:${s.c};font-weight:700">${s.d} μm</span>
+      <span>u/u<sub>mf</sub> = ${n.toFixed(1)} · u/u<sub>t</sub> = ${(u/s.ut).toFixed(2)}</span></div>
+      <div class="bar"><i style="width:${Math.min(100,n/20*100)}%;background:${s.c}"></i></div>
+      <div class="status">${st}（u<sub>mf</sub>=${s.umf}，u<sub>t</sub>=${s.ut} m/s）</div></div>`;
+  }).join('');
+  const g=$('cv4').getContext('2d'), W=640,H=440;
+  g.clearRect(0,0,W,H);
+  // three mini beds
+  sizes.forEach((s,i)=>{
+    const cx=120+i*200, bw=150, base=380;
+    g.strokeStyle='#7fa3bd'; g.lineWidth=2.5;
+    g.strokeRect(cx-bw/2,60,bw,base-60);
+    const fluid=u>s.umf, carried=u>s.ut;
+    const expand=fluid?Math.min(150,30+u*260*(180/s.d)*0.55):0;
+    const bedTop=base-90-expand;
+    g.fillStyle=s.c+'33'; g.fillRect(cx-bw/2+3,bedTop,bw-6,base-bedTop-3);
+    // particles
+    const nP=carried?26:60;
+    for(let k=0;k<nP;k++){
+      const px=cx-bw/2+12+((k*47)%(bw-24));
+      const py=carried?70+((k*61)%260):bedTop+10+((k*53)%Math.max(20,base-bedTop-24));
+      g.fillStyle=s.c;
+      g.beginPath(); g.arc(px,py,s.d/60+1.2,0,6.29); g.fill();
+    }
+    if(carried){
+      g.strokeStyle='#ff9a3d'; g.lineWidth=2.5;
+      g.beginPath(); g.moveTo(cx,58); g.lineTo(cx,30); g.stroke();
+      g.beginPath(); g.moveTo(cx-7,42); g.lineTo(cx,28); g.lineTo(cx+7,42); g.stroke();
+    }
+    g.fillStyle='#e8f1f8'; g.font='bold 16px sans-serif'; g.textAlign='center';
+    g.fillText(s.d+' μm',cx,base+28);
+    g.font='13px sans-serif'; g.fillStyle='#9db4c6';
+    g.fillText(!fluid?'未流化':carried?'带出':'流化',cx,base+48);
+    g.textAlign='left';
+  });
+  g.fillStyle='#9db4c6'; g.font='13px sans-serif';
+  g.fillText('u = '+u.toFixed(2)+' m/s'+(Math.abs(u-0.25)<0.005?'（设计气速）':''),16,32);
+}
+$('sUgas').oninput=calc4; calc4();
+</script>
+</body>
+</html>
