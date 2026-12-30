@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>碳酸乙烯酯合成喷射反应器 · 可交互装置</title>
+<title>碳酸乙烯酯合成喷射反应器 · 可交互装置 v2</title>
 <style>
   :root{
     --bg:#eef4fb; --panel:#ffffff; --panel2:#f4f9ff; --ink:#12314f; --muted:#5b7a96;
@@ -92,6 +92,72 @@
   footer{color:var(--muted);font-size:12px;line-height:1.75;margin-top:14px;
     border-top:1px dashed var(--line);padding-top:10px}
   footer b{color:var(--ink)}
+
+  /* ===== v2 页签与玩法 ===== */
+  body{background:
+    radial-gradient(700px 320px at 88% -60px,rgba(57,167,232,.20),transparent 65%),
+    radial-gradient(560px 300px at -80px 120px,rgba(18,181,165,.14),transparent 65%),
+    linear-gradient(180deg,#e6f1fc 0,#f7fbff 300px)}
+  .tabs{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 12px;position:sticky;top:8px;z-index:20;
+    background:rgba(247,251,255,.88);backdrop-filter:blur(6px);padding:7px;border:1px solid var(--line);border-radius:999px}
+  .tab{flex:1 1 auto;border:1px solid transparent;background:transparent;color:var(--muted);
+    border-radius:999px;padding:8px 10px;font-size:13.5px;cursor:pointer;white-space:nowrap;transition:.15s}
+  .tab:hover{color:var(--blue);border-color:var(--line)}
+  .tab.on{background:linear-gradient(90deg,var(--blue),var(--blue2));color:#fff;font-weight:700;
+    box-shadow:0 4px 12px rgba(20,115,200,.28)}
+  @media(max-width:640px){.tab{font-size:12px;padding:7px 6px}}
+  .tabpage{display:none}
+  .tabpage.on{display:block;animation:fadein .25s ease}
+  @keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .play-card{padding:14px 16px;margin-bottom:12px}
+  .play-card h2{font-size:18px;color:#0d2c4a;margin-bottom:4px}
+  .play-card .desc{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:10px}
+  .play-card canvas.chart2{width:100%;height:300px;display:block;background:linear-gradient(180deg,#fbfdff,#eef6fd);
+    border:1px solid var(--line);border-radius:12px}
+  @media(max-width:640px){.play-card canvas.chart2{height:260px}}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+  .btn{border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:999px;
+    padding:8px 18px;font-size:13.5px;font-weight:700;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--blue)}
+  .btn:active{transform:scale(.97)}
+  .segbtns{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
+  .segbtn{width:38px;height:34px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);
+    border-radius:9px;font-size:13px;cursor:pointer;font-variant-numeric:tabular-nums}
+  .segbtn.done{background:#d9edfb;color:var(--blue);border-color:#a9d2f2}
+  .segbtn.on{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:800}
+  .statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+  @media(max-width:820px){.statgrid{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .stat .k{font-size:11.5px;color:var(--muted)}
+  .stat .v{font-size:20px;font-weight:800;color:#0d2c4a;font-variant-numeric:tabular-nums;margin-top:2px}
+  .stat .v small{font-size:11.5px;color:var(--muted);font-weight:400}
+  .stat.blue .v{color:var(--blue)} .stat.hot .v{color:var(--orange)} .stat.cool .v{color:var(--cyan)}
+  .bigslider{margin:12px 0}
+  .bigslider label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+  .bigslider label b{color:var(--blue);font-size:17px;font-variant-numeric:tabular-nums}
+  .bigslider input[type=range]{width:100%;accent-color:var(--blue);height:30px;cursor:pointer}
+  .scorewrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:10px 0}
+  .score{font-size:52px;font-weight:900;color:var(--blue);font-variant-numeric:tabular-nums;line-height:1}
+  .score small{font-size:15px;color:var(--muted);font-weight:400}
+  .grade{font-size:15px;font-weight:700}
+  .meter{height:14px;border-radius:7px;background:#e3eef7;overflow:hidden;flex:1 1 220px;border:1px solid var(--line)}
+  .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--blue2),var(--blue));transition:width .2s}
+  .prog{margin:10px 0}
+  .prog .lab{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+  .prog .bar{height:20px;border-radius:10px;background:#e3eef7;overflow:hidden;border:1px solid var(--line);position:relative}
+  .prog .bar i{display:block;height:100%;transition:width .08s linear}
+  .prog.jet .bar i{background:linear-gradient(90deg,var(--cyan),var(--blue))}
+  .prog.kettle .bar i{background:linear-gradient(90deg,#f6c177,var(--orange))}
+  .note{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;
+    font-size:13px;line-height:1.65;color:var(--ink)}
+  .note b{color:var(--blue)}
+  .carbon-visual{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+  .carbon-box{flex:1 1 200px;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;
+    background:linear-gradient(180deg,#f4fbff,#eaf6f1)}
+  .carbon-box .num{font-size:30px;font-weight:900;color:#0d7a55;font-variant-numeric:tabular-nums}
+  .carbon-box .cap{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+  .carbon-box svg{width:64px;height:48px}
+
 </style>
 </head>
 <body>
@@ -100,8 +166,19 @@
     <h1>碳酸乙烯酯合成<span class="accent">喷射反应器</span> · 可交互装置</h1>
     <div class="sub">EO(l) + CO₂(g) → EC(l)　|　文丘里喷射 · 气液传质—反应—移热三场耦合　|　拖动滑杆实时重算（15 段等温升分段平推流模型）</div>
   </div>
-  <div class="badge">基准工况 1 万吨/年 · 4 线并联</div>
+  <div class="badge">基准工况 1 万吨/年 · 4 线并联 · 五个玩法</div>
 </header>
+
+
+<nav class="tabs" id="tabs" aria-label="交互玩法页签">
+  <button class="tab on" data-tab="panel">① 主控制面板</button>
+  <button class="tab" data-tab="segments">② 十五段递推</button>
+  <button class="tab" data-tab="nozzle">③ 喷嘴优化挑战</button>
+  <button class="tab" data-tab="race">④ 釜式 vs 喷射竞速</button>
+  <button class="tab" data-tab="carbon">⑤ 碳账计算器</button>
+</nav>
+<noscript><style>.tabpage{display:block!important}.tabs{display:none}</style></noscript>
+<section class="tabpage on" id="tab-panel">
 
 <!-- 控制面板 -->
 <section class="card console">
@@ -217,9 +294,138 @@
   </div>
 </section>
 
+
+</section>
+
+<!-- ===== 页签2：十五段递推 ===== -->
+<section class="tabpage" id="tab-segments">
+  <div class="card play-card">
+    <h2>十五段等温升递推模拟</h2>
+    <div class="desc">基准工况下扩散段被离散为 15 个等温升微元（约 1.045 K/段），每段 ΔX 相等（6.594%）。点任意段号或按播放，看温度阶梯、转化率前锋与每段体积 V<sub>i</sub> 如何推进——注意第 15 段：(1−X) 只剩约 1%，为冲到 98.91% 独占约 36% 持液体积，是全设备的尺寸决定段。</div>
+    <canvas class="chart2" id="seg-chart"></canvas>
+    <div class="btnrow">
+      <button class="btn" id="seg-play">▶ 播放递推</button>
+      <button class="btn ghost" id="seg-reset">重置</button>
+      <span style="font-size:13px;color:var(--muted)">当前段 <b id="seg-cur-lab" style="color:var(--orange)">15 / 15</b></span>
+    </div>
+    <div class="segbtns" id="seg-btns"></div>
+    <div class="statgrid">
+      <div class="stat hot"><div class="k">段平均温度 T*</div><div class="v" id="seg-t">115.15 <small>°C</small></div></div>
+      <div class="stat blue"><div class="k">速率常数 k<sub>i</sub></div><div class="v" id="seg-k">1.35×10⁻⁴ <small>s⁻¹</small></div></div>
+      <div class="stat hot"><div class="k">段出口转化率 X</div><div class="v" id="seg-x">98.91 <small>%</small></div></div>
+      <div class="stat"><div class="k">本段停留 Δτ</div><div class="v" id="seg-tau">4.01 <small>h</small></div></div>
+      <div class="stat blue"><div class="k">本段体积 V<sub>i</sub></div><div class="v" id="seg-v">10.15 <small>m³</small></div></div>
+      <div class="stat"><div class="k">累计体积 ΣV</div><div class="v" id="seg-cumv">28.00 <small>m³</small></div></div>
+      <div class="stat"><div class="k">累计停留 ΣΔτ</div><div class="v" id="seg-cumtau">11.33 <small>h</small></div></div>
+      <div class="stat cool"><div class="k">本段占总持液</div><div class="v" id="seg-share">36.2 <small>%</small></div></div>
+    </div>
+    <div class="note" id="seg-note"><b>读图：</b>柱为每段体积 V<sub>i</sub>（左轴），蓝线为温度阶梯（100→115.67 °C），橙线为转化率前锋（0→98.91%）。前 14 段体积缓慢爬升，末段陡增——这正是分段平推流尾部 (1−X) 衰减的代价，也是工程上常把目标转化率与未反应 EO 回收统筹考虑的原因。</div>
+  </div>
+</section>
+
+<!-- ===== 页签3：喷嘴优化挑战 ===== -->
+<section class="tabpage" id="tab-nozzle">
+  <div class="card play-card">
+    <h2>喷嘴优化小挑战</h2>
+    <div class="desc">拖动喷嘴直径 d<sub>n</sub> 与射流速度 u，找一组让气泡粒径 d₃₂ 接近最优 385 μm、破碎充分（We<sub>g</sub> &gt; 12）、压降不过大、且单线流量与基准匹配的组合。评分满分 100，基准设计点（d<sub>n</sub>=3.96 mm、u=13 m/s）即满分附近。</div>
+    <div class="bigslider">
+      <label>喷嘴直径 d<sub>n</sub> <b id="nz-v-dn">3.96 mm</b></label>
+      <input type="range" id="nz-dn" min="2" max="8" step="0.02" value="3.96">
+      <div class="ticks"><span>2 mm</span><span>基准 3.96</span><span>8 mm</span></div>
+    </div>
+    <div class="bigslider">
+      <label>射流速度 u <b id="nz-v-u">13.0 m/s</b></label>
+      <input type="range" id="nz-u" min="5" max="25" step="0.1" value="13">
+      <div class="ticks"><span>5 m/s</span><span>基准 13</span><span>25 m/s</span></div>
+    </div>
+    <div class="scorewrap">
+      <div class="score"><span id="nz-score">100</span><small> / 100</small></div>
+      <div class="meter"><i id="nz-meter" style="width:100%"></i></div>
+      <div class="grade" id="nz-grade">🏆 基准设计点</div>
+    </div>
+    <div class="statgrid">
+      <div class="stat blue"><div class="k">估算 d₃₂（目标 385 μm）</div><div class="v" id="nz-d32">385 <small>μm</small></div></div>
+      <div class="stat cool"><div class="k">We<sub>g</sub>（&gt;12 破碎充分）</div><div class="v" id="nz-we">53.5</div></div>
+      <div class="stat"><div class="k">Oh 数</div><div class="v" id="nz-oh">0.017</div></div>
+      <div class="stat hot"><div class="k">喷嘴压降 Δp</div><div class="v" id="nz-dp">89 <small>kPa</small></div></div>
+      <div class="stat"><div class="k">单线流量（相对基准）</div><div class="v" id="nz-q">1.00 <small>×</small></div></div>
+      <div class="stat blue"><div class="k">比表面积 a（ε<sub>G</sub>=0.10）</div><div class="v" id="nz-a">1557 <small>m²/m³</small></div></div>
+    </div>
+    <div class="note" id="nz-note"><b>提示：</b>u 太小剪切不足、气泡变粗；u 太大压降按 u² 涨、能耗与冲蚀上升；d<sub>n</sub> 变大在同速下流量超标、粒径变粗。试着把 u 拖到 8 m/s 再把 d<sub>n</sub> 缩小补偿，看评分如何权衡。</div>
+    <div class="desc" style="margin-top:8px">模型说明：d₃₂ 为以基准点（d<sub>n</sub>=3.96 mm、u=13 m/s、d₃₂=385 μm）标定的估算相关式 d₃₂=385·(d<sub>n</sub>/3.96)<sup>0.35</sup>·(13/u)<sup>0.9</sup> μm，仅用于趋势演示；We<sub>g</sub>=ρ<sub>g</sub>u<sub>rel</sub>²d₃₂/σ（ρ<sub>g</sub>≈41.7 kg/m³、σ≈0.030 N/m、u<sub>rel</sub>≈0.77u），Oh=μ/√(ρσd₃₂)，Δp≈½·1050·u²。工程尺寸以计算书为准。</div>
+  </div>
+</section>
+
+<!-- ===== 页签4：釜式 vs 喷射竞速 ===== -->
+<section class="tabpage" id="tab-race">
+  <div class="card play-card">
+    <h2>釜式 vs 喷射竞速</h2>
+    <div class="desc">同一等效速率常数、同一目标转化率 98.91%：分段平推流（喷射扩散段近似）与单釜全混流（CSTR）谁先到达？全混流釜内浓度处处等于出口低浓度，尾部被 (1−X) 拖住——这就是连续化分段设计相对单釜的体积优势来源。</div>
+    <canvas class="chart2" id="race-chart"></canvas>
+    <div class="btnrow">
+      <button class="btn" id="race-play">▶ 开始竞速</button>
+      <button class="btn ghost" id="race-reset">重置</button>
+      <span style="font-size:13px;color:var(--muted)">模拟时间 <b id="race-t" style="color:var(--blue)">0.0 h</b>（对数压缩演示）</span>
+    </div>
+    <input type="range" id="race-scrub" min="0" max="1000" step="1" value="0" style="width:100%;accent-color:var(--blue);height:26px;cursor:pointer" aria-label="竞速时间拖动">
+    <div class="prog jet">
+      <div class="lab"><span>🚀 喷射 · 分段平推流 X=1−e<sup>−kτ</sup></span><b id="race-xjet">0.0%</b></div>
+      <div class="bar"><i id="race-bar-jet" style="width:0%"></i></div>
+    </div>
+    <div class="prog kettle">
+      <div class="lab"><span>🫙 单釜 · 全混流 X=kτ/(1+kτ)</span><b id="race-xcstr">0.0%</b></div>
+      <div class="bar"><i id="race-bar-cstr" style="width:0%"></i></div>
+    </div>
+    <div class="statgrid">
+      <div class="stat blue"><div class="k">喷射到达 98.91%</div><div class="v" id="race-tjet">11.33 <small>h</small></div></div>
+      <div class="stat hot"><div class="k">单釜到达 98.91%</div><div class="v" id="race-tcstr">≈227 <small>h</small></div></div>
+      <div class="stat cool"><div class="k">时间 / 体积倍数差</div><div class="v" id="race-ratio">≈20 <small>×</small></div></div>
+      <div class="stat"><div class="k">等效 k（由 τ 反推）</div><div class="v" id="race-keff">0.399 <small>h⁻¹</small></div></div>
+    </div>
+    <div class="note"><b>近似说明：</b>等效 k 由分段平推流 τ=11.33 h 反推（k=−ln(1−X)/τ≈0.399 h⁻¹），把 15 段温度剖面折算为单一等效温度；单釜 τ=X/[k(1−X)]≈227 h。同流量下体积与 τ 成正比，故单釜需约 20 倍持液体积——实际工程会用多釜串联逼近平推流，喷射分段正是把这一思想做进一台设备。</div>
+  </div>
+</section>
+
+<!-- ===== 页签5：碳账计算器 ===== -->
+<section class="tabpage" id="tab-carbon">
+  <div class="card play-card">
+    <h2>碳账计算器</h2>
+    <div class="desc">EO + CO₂ → EC 原子经济性 100%，每生产 1 t 碳酸乙烯酯约固定 0.5 t CO₂。拖动产能，看这套装置一年能把多少 CO₂ 从排放变成电解液原料。</div>
+    <div class="bigslider">
+      <label>EC 产能 <b id="cb-v-cap">10000 t/a</b></label>
+      <input type="range" id="cb-cap" min="2000" max="50000" step="500" value="10000">
+      <div class="ticks"><span>2000</span><span>基准 10000</span><span>50000 t/a</span></div>
+    </div>
+    <div class="carbon-visual">
+      <div class="carbon-box">
+        <svg viewBox="0 0 64 48"><g fill="none" stroke="#1473c8" stroke-width="2.4"><path d="M14 40 V22 M14 22 h22 M36 22 V12 M36 12 h12"/><rect x="8" y="34" width="14" height="10" rx="2" fill="#dbeefc"/><rect x="30" y="26" width="16" height="18" rx="2" fill="#d9f2e4"/></g><g fill="#12b5a5"><circle cx="50" cy="10" r="3.4"/><circle cx="56" cy="16" r="2.6"/><circle cx="45" cy="17" r="2.2"/></g></svg>
+        <div class="num" id="cb-co2">5000</div>
+        <div class="cap">年固定 CO₂（t/a）<br>= 0.5 × EC 产能</div>
+      </div>
+      <div class="carbon-box">
+        <svg viewBox="0 0 64 48"><path d="M32 6 L44 26 H37 L47 40 H17 L27 26 H20 Z" fill="#2fae6e"/><rect x="29" y="40" width="6" height="6" fill="#8a5a33"/></svg>
+        <div class="num" id="cb-trees">25.0 万</div>
+        <div class="cap">棵成年树年吸收量等效<br>按约 20 kg CO₂/(棵·年）估算</div>
+      </div>
+      <div class="carbon-box">
+        <svg viewBox="0 0 64 48"><path d="M8 34 L14 20 Q15 16 20 16 H38 Q44 16 48 22 L54 27 Q57 29 57 34 V38 H50 A6 6 0 0 1 38 38 H26 A6 6 0 0 1 14 38 H8 Z" fill="#39a7e8"/><circle cx="20" cy="38" r="5" fill="#12314f"/><circle cx="44" cy="38" r="5" fill="#12314f"/></svg>
+        <div class="num" id="cb-cars">2273</div>
+        <div class="cap">辆家用车年排放等效<br>按约 2.2 t CO₂/(辆·年）估算</div>
+      </div>
+    </div>
+    <div class="statgrid">
+      <div class="stat blue"><div class="k">EC 产量</div><div class="v" id="cb-ec">10000 <small>t/a</small></div></div>
+      <div class="stat"><div class="k">EO 原料需求（约）</div><div class="v" id="cb-eo">5108 <small>t/a</small></div></div>
+      <div class="stat cool"><div class="k">净固定 CO₂ 速率</div><div class="v" id="cb-rate">625 <small>kg/h</small></div></div>
+      <div class="stat hot"><div class="k">移热余热可回收（约）</div><div class="v" id="cb-heat">385 <small>kW</small></div></div>
+    </div>
+    <div class="note"><b>口径说明：</b>0.5 t CO₂/t EC 由化学计量（44/88）得；树/车换算为科普估算因子（成年树约 20 kg/(棵·年）、家用车约 2.2 t/(辆·年）），不同树种、车型与里程差异很大，仅作量级感受，不作碳核算依据。基准 1 万吨/年对应年固定约 5000 t CO₂ ≈ 25 万棵成年树年吸收 ≈ 2270 辆家用车年排放。</div>
+  </div>
+</section>
+
 <footer>
   <b>模型假设：</b>拟一级本征动力学 r = k·C<sub>EO</sub>，k = 8.2833×10⁵·exp(−72750/RT) s⁻¹；15 段等温升分段平推流（ΔX 相等、目标 X=98.91%、T<sub>out</sub>=T<sub>in</sub>+15.67 K）；液相连续（EO + EC 溶剂循环 EC/EO=1.5），CO₂ 微过量进料、过量部分分离后循环；扩散段入口 D<sub>in</sub>=200 mm、单侧半角 5° 圆锥台；喷嘴按射流速度 13 m/s 连续性反求；Da 按 Ranz–Marshall（D<sub>CO₂</sub>≈2×10⁻⁹ m²/s、μ≈2.0 mPa·s、ρ≈1150 kg/m³、ε<sub>G</sub>=0.10）估算。<br>
-  <b>基准工况：</b>EC 10000 t/a（8000 h/a）、T<sub>in</sub>=100 °C、P=3.0 MPa、CO₂/EO=1.10、d₃₂=385 μm、4 线并联 → V=32.2 m³、L=8.88 m、D<sub>out</sub>=1.75 m、d<sub>n</sub>≈4.0 mm、Da≈6.2×10⁻⁵、移热≈385 kW、τ≈11.33 h。动画为原理示意，非 CFD；滑杆外推仅用于看趋势，工程设计以计算书为准。
+  <b>基准工况：</b>EC 10000 t/a（8000 h/a）、T<sub>in</sub>=100 °C、P=3.0 MPa、CO₂/EO=1.10、d₃₂=385 μm、4 线并联 → V=32.2 m³、L=8.88 m、D<sub>out</sub>=1.75 m、d<sub>n</sub>≈4.0 mm、Da≈6.2×10⁻⁵、移热≈385 kW、τ≈11.33 h。动画为原理示意，非 CFD；滑杆外推仅用于看趋势，工程设计以计算书为准。<br><b>五个玩法：</b>#panel 主控制面板 · #segments 十五段递推 · #nozzle 喷嘴优化挑战 · #race 釜式 vs 喷射竞速 · #carbon 碳账计算器，地址后加锚点可直达对应页签。
 </footer>
 
 <script>
@@ -659,6 +865,302 @@ refresh();
 for (let i = 0; i < 70; i++) spawnBubble(true);
 for (let i = 0; i < 45; i++) spawnTracer(true);
 requestAnimationFrame(drawScene);
+
+/* ============ v2 页签路由 ============ */
+const TAB_NAMES = ["panel","segments","nozzle","race","carbon"];
+function showTab(name, push) {
+  if (!TAB_NAMES.includes(name)) name = "panel";
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  document.querySelectorAll(".tabpage").forEach(p => p.classList.toggle("on", p.id === "tab-" + name));
+  if (push) { try { history.replaceState(null, "", "#" + name); } catch (e) { location.hash = name; } }
+  // 页签显形后重算画布尺寸
+  requestAnimationFrame(() => {
+    if (name === "panel") { layout(); drawChart(); }
+    if (name === "segments") drawSeg();
+    if (name === "race") drawRace();
+  });
+  window.__tab = name;
+}
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab, true)));
+window.addEventListener("hashchange", () => showTab(location.hash.replace("#", ""), false));
+
+/* ============ 页签2：十五段递推（基准 segments.csv） ============ */
+const SEG_DATA = [
+  [100.522,5.602e-5,6.594,0.338,0.781],[101.567,5.980e-5,13.188,0.340,0.791],
+  [102.612,6.381e-5,19.782,0.344,0.805],[103.657,6.807e-5,26.376,0.350,0.825],
+  [104.702,7.258e-5,32.970,0.359,0.852],[105.747,7.737e-5,39.564,0.372,0.888],
+  [106.792,8.244e-5,46.158,0.389,0.936],[107.837,8.782e-5,52.752,0.413,1.000],
+  [108.882,9.351e-5,59.346,0.447,1.088],[109.927,9.954e-5,65.940,0.494,1.211],
+  [110.972,1.059e-4,72.534,0.564,1.393],[112.017,1.127e-4,79.128,0.677,1.682],
+  [113.062,1.198e-4,85.722,0.880,2.201],[114.107,1.274e-4,92.316,1.351,3.400],
+  [115.152,1.354e-4,98.910,4.008,10.149]
+].map((r, i) => ({ i: i + 1, tMean: r[0], k: r[1], x: r[2], tau: r[3], v: r[4] }));
+let segCur = 15, segTimer = null;
+const segBtnsEl = $("seg-btns");
+SEG_DATA.forEach(s => {
+  const b = document.createElement("button");
+  b.className = "segbtn"; b.textContent = s.i; b.dataset.seg = s.i;
+  b.addEventListener("click", () => { stopSegPlay(); setSeg(s.i); });
+  segBtnsEl.appendChild(b);
+});
+function setSeg(n) {
+  segCur = Math.min(15, Math.max(1, n));
+  const s = SEG_DATA[segCur - 1];
+  const cumV = SEG_DATA.slice(0, segCur).reduce((a, r) => a + r.v, 0);
+  const cumTau = SEG_DATA.slice(0, segCur).reduce((a, r) => a + r.tau, 0);
+  const totV = SEG_DATA.reduce((a, r) => a + r.v, 0);
+  $("seg-cur-lab").textContent = segCur + " / 15";
+  $("seg-t").innerHTML = s.tMean.toFixed(2) + " <small>°C</small>";
+  $("seg-k").innerHTML = fmtSci(s.k) + " <small>s⁻¹</small>";
+  $("seg-x").innerHTML = s.x.toFixed(2) + " <small>%</small>";
+  $("seg-tau").innerHTML = s.tau.toFixed(2) + " <small>h</small>";
+  $("seg-v").innerHTML = s.v.toFixed(2) + " <small>m³</small>";
+  $("seg-cumv").innerHTML = cumV.toFixed(2) + " <small>m³</small>";
+  $("seg-cumtau").innerHTML = cumTau.toFixed(2) + " <small>h</small>";
+  $("seg-share").innerHTML = (s.v / totV * 100).toFixed(1) + " <small>%</small>";
+  document.querySelectorAll(".segbtn").forEach(b => {
+    const i = +b.dataset.seg;
+    b.classList.toggle("on", i === segCur);
+    b.classList.toggle("done", i < segCur);
+  });
+  drawSeg();
+  window.__seg = { cur: segCur, cumV, cumTau };
+}
+function stopSegPlay() {
+  if (segTimer) { clearInterval(segTimer); segTimer = null; $("seg-play").textContent = "▶ 播放递推"; }
+}
+$("seg-play").addEventListener("click", () => {
+  if (segTimer) { stopSegPlay(); return; }
+  if (segCur >= 15) setSeg(1); else setSeg(segCur);
+  $("seg-play").textContent = "⏸ 暂停";
+  segTimer = setInterval(() => {
+    if (segCur >= 15) { stopSegPlay(); return; }
+    setSeg(segCur + 1);
+    if (segCur >= 15) stopSegPlay();
+  }, 750);
+});
+$("seg-reset").addEventListener("click", () => { stopSegPlay(); setSeg(1); });
+function drawSeg() {
+  const cv = $("seg-chart"); if (!cv || !cv.getBoundingClientRect().width) return;
+  const { ctx, w, h } = fitCanvas(cv);
+  const padL = 46, padR = 46, padT = 22, padB = 30, iw = w - padL - padR, ih = h - padT - padB;
+  const vMax = 11, X = i => padL + iw * (i - 0.5) / 15, bw = iw / 15 * 0.62;
+  const YV = v => padT + ih * (1 - v / vMax);
+  const YT = t => padT + ih * (1 - (t - 98) / (118 - 98));
+  const YX = x => padT + ih * (1 - x / 100);
+  ctx.clearRect(0, 0, w, h); ctx.font = "11px sans-serif";
+  ctx.strokeStyle = "#e1edf7"; ctx.fillStyle = "#7d9bb5";
+  for (let g = 0; g <= 4; g++) {
+    const y = padT + ih * g / 4;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + iw, y); ctx.stroke();
+    ctx.textAlign = "right"; ctx.fillText((vMax * (1 - g / 4)).toFixed(0) + " m³", padL - 5, y + 4);
+    ctx.textAlign = "left"; ctx.fillText(Math.round(100 - 25 * g) + "%", padL + iw + 5, y + 4);
+  }
+  // 体积柱
+  SEG_DATA.forEach(s => {
+    const x = X(s.i) - bw / 2, y = YV(s.v);
+    const grad = ctx.createLinearGradient(0, y, 0, padT + ih);
+    if (s.i === segCur) { grad.addColorStop(0, "#f59e0b"); grad.addColorStop(1, "#f07300"); }
+    else if (s.i < segCur) { grad.addColorStop(0, "#39a7e8"); grad.addColorStop(1, "#1473c8"); }
+    else { grad.addColorStop(0, "#c9dfef"); grad.addColorStop(1, "#a9cbe6"); }
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.roundRect(x, y, bw, padT + ih - y, 4); ctx.fill();
+    ctx.fillStyle = "#5b7a96"; ctx.textAlign = "center";
+    ctx.fillText(s.i, X(s.i), h - 10);
+    if (s.i === segCur) {
+      ctx.fillStyle = "#b35400"; ctx.font = "bold 12px sans-serif";
+      ctx.fillText("V" + s.i + "=" + s.v.toFixed(2) + " m³", X(s.i), y - 7);
+      ctx.font = "11px sans-serif";
+    }
+  });
+  // 温度阶梯
+  ctx.strokeStyle = "#1473c8"; ctx.lineWidth = 2.5; ctx.beginPath();
+  SEG_DATA.forEach((s, idx) => {
+    const x = X(s.i), y = YT(s.tMean + 0.52);
+    if (idx === 0) { ctx.moveTo(padL, YT(100)); ctx.lineTo(x, YT(100)); }
+    ctx.lineTo(x, y);
+    if (idx < 14) ctx.lineTo(X(s.i + 1), y);
+  });
+  ctx.stroke();
+  // 转化率前锋
+  ctx.strokeStyle = "#f07300"; ctx.beginPath();
+  ctx.moveTo(padL, YX(0));
+  SEG_DATA.forEach(s => ctx.lineTo(X(s.i), YX(s.x)));
+  ctx.stroke();
+  SEG_DATA.forEach(s => {
+    ctx.fillStyle = "#f07300"; ctx.beginPath(); ctx.arc(X(s.i), YX(s.x), s.i === segCur ? 5 : 3, 0, 7); ctx.fill();
+  });
+  ctx.font = "11px sans-serif"; ctx.textAlign = "left";
+  ctx.fillStyle = "#1473c8"; ctx.fillText("— 温度阶梯 100→115.67 °C", padL + 4, padT - 8);
+  ctx.fillStyle = "#f07300"; ctx.fillText("— 转化率前锋 →98.91%", padL + 190, padT - 8);
+  ctx.fillStyle = "#5b7a96"; ctx.fillText("柱：每段体积 V_i", padL + iw - 118, padT - 8);
+}
+
+/* ============ 页签3：喷嘴优化挑战 ============ */
+function updateNozzle() {
+  const dn = +$("nz-dn").value, u = +$("nz-u").value;
+  const d32 = 385 * Math.pow(dn / 3.96, 0.35) * Math.pow(13 / u, 0.9);
+  const uRel = u * 10 / 13;
+  const We = 41.7 * uRel * uRel * (d32 * 1e-6) / 0.030;
+  const Oh = 2.0e-3 / Math.sqrt(1150 * 0.030 * d32 * 1e-6);
+  const dp = 0.5 * 1050 * u * u / 1000;               // kPa
+  const qRatio = (u / 13) * Math.pow(dn / 3.96, 2);
+  const a = 6 * 0.10 / (d32 * 1e-6);
+  let score = 100;
+  score -= 45 * Math.abs(Math.log(d32 / 385));
+  if (We < 12) score -= Math.min(30, (12 - We) * 3);
+  if (dp > 150) score -= Math.min(25, (dp - 150) / 10);
+  score -= Math.min(30, 25 * Math.abs(Math.log(qRatio)));
+  score = Math.max(0, Math.round(score));
+  $("nz-v-dn").textContent = dn.toFixed(2) + " mm";
+  $("nz-v-u").textContent = u.toFixed(1) + " m/s";
+  $("nz-d32").innerHTML = Math.round(d32) + " <small>μm</small>";
+  $("nz-we").textContent = We.toFixed(1);
+  $("nz-oh").textContent = Oh.toFixed(3);
+  $("nz-dp").innerHTML = Math.round(dp) + " <small>kPa</small>";
+  $("nz-q").innerHTML = qRatio.toFixed(2) + " <small>×</small>";
+  $("nz-a").innerHTML = Math.round(a) + " <small>m²/m³</small>";
+  $("nz-score").textContent = score;
+  $("nz-meter").style.width = score + "%";
+  const grade = score >= 95 ? "🏆 基准设计点" : score >= 85 ? "✅ 优秀组合" :
+                score >= 70 ? "👍 可行，仍可优化" : score >= 50 ? "⚠️ 勉强可行" : "✗ 偏离设计区";
+  $("nz-grade").textContent = grade;
+  const hints = [];
+  if (d32 > 450) hints.push("气泡偏粗（d₃₂=" + Math.round(d32) + " μm），比表面积下降，试着提高 u 或减小 d<sub>n</sub>");
+  if (d32 < 320) hints.push("气泡过细（d₃₂=" + Math.round(d32) + " μm），多半靠高压降换来，能耗不划算");
+  if (We < 12) hints.push("We<sub>g</sub>=" + We.toFixed(1) + " < 12，剪切不足、破碎不充分");
+  if (dp > 150) hints.push("压降 " + Math.round(dp) + " kPa 偏大，泵功与冲蚀上升");
+  if (Math.abs(Math.log(qRatio)) > 0.35) hints.push("单线流量为基准的 " + qRatio.toFixed(2) + " 倍，与产能/线数不匹配");
+  $("nz-note").innerHTML = "<b>" + (hints.length ? "诊断：" : "状态：") + "</b>" +
+    (hints.length ? hints.join("；") + "。" : "d₃₂ 接近最优 385 μm、We 远超临界、压降与流量均在设计区——这就是基准点取 d<sub>n</sub>≈4.0 mm、u=13 m/s 的原因。");
+  window.__nozzle = { dn, u, d32, We, Oh, dp, qRatio, score };
+}
+$("nz-dn").addEventListener("input", updateNozzle);
+$("nz-u").addEventListener("input", updateNozzle);
+
+/* ============ 页签4：釜式 vs 喷射竞速 ============ */
+const KEFF = -Math.log(1 - 0.9891) / 11.3265;          // h^-1
+const T_JET = 11.3265, T_CSTR = 0.9891 / (KEFF * (1 - 0.9891));
+let raceP = 0, raceTimer = null;
+function raceTime(p) { return 240 * p * p; }            // 非线性压缩演示
+function setRace(p) {
+  raceP = Math.min(1, Math.max(0, p));
+  const t = raceTime(raceP);
+  const xj = 1 - Math.exp(-KEFF * t), xc = KEFF * t / (1 + KEFF * t);
+  $("race-scrub").value = Math.round(raceP * 1000);
+  $("race-t").textContent = t.toFixed(1) + " h";
+  $("race-xjet").textContent = (xj * 100).toFixed(1) + "%" + (t >= T_JET ? " ✓ 到达" : "");
+  $("race-xcstr").textContent = (xc * 100).toFixed(1) + "%" + (t >= T_CSTR ? " ✓ 到达" : "");
+  $("race-bar-jet").style.width = (xj * 100) + "%";
+  $("race-bar-cstr").style.width = (xc * 100) + "%";
+  drawRace();
+  window.__race = { p: raceP, t, xj, xc, KEFF, T_JET, T_CSTR };
+}
+function stopRace() {
+  if (raceTimer) { cancelAnimationFrame(raceTimer); raceTimer = null; $("race-play").textContent = "▶ 开始竞速"; }
+}
+$("race-play").addEventListener("click", () => {
+  if (raceTimer) { stopRace(); return; }
+  if (raceP >= 1) setRace(0);
+  $("race-play").textContent = "⏸ 暂停";
+  let last = performance.now();
+  const step = now => {
+    const dt = (now - last) / 1000; last = now;
+    setRace(raceP + dt / 9);                            // 约 9 s 跑完
+    if (raceP < 1) raceTimer = requestAnimationFrame(step);
+    else stopRace();
+  };
+  raceTimer = requestAnimationFrame(step);
+});
+$("race-reset").addEventListener("click", () => { stopRace(); setRace(0); });
+$("race-scrub").addEventListener("input", e => { stopRace(); setRace(+e.target.value / 1000); });
+function drawRace() {
+  const cv = $("race-chart"); if (!cv || !cv.getBoundingClientRect().width) return;
+  const { ctx, w, h } = fitCanvas(cv);
+  const padL = 46, padR = 18, padT = 24, padB = 32, iw = w - padL - padR, ih = h - padT - padB;
+  const tMin = 0.1, tMax = 300;
+  const X = t => padL + iw * (Math.log10(Math.max(t, tMin)) - Math.log10(tMin)) / (Math.log10(tMax) - Math.log10(tMin));
+  const Y = x => padT + ih * (1 - x);
+  ctx.clearRect(0, 0, w, h); ctx.font = "11px sans-serif";
+  ctx.strokeStyle = "#e1edf7"; ctx.fillStyle = "#7d9bb5";
+  for (let g = 0; g <= 4; g++) {
+    const y = padT + ih * g / 4;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + iw, y); ctx.stroke();
+    ctx.textAlign = "right"; ctx.fillText(Math.round(100 - 25 * g) + "%", padL - 5, y + 4);
+  }
+  [0.1, 1, 10, 100, 300].forEach(t => {
+    ctx.textAlign = "center"; ctx.fillText(t + " h", X(t), h - 12);
+    ctx.strokeStyle = "#eef4fa"; ctx.beginPath(); ctx.moveTo(X(t), padT); ctx.lineTo(X(t), padT + ih); ctx.stroke();
+  });
+  // 目标线
+  ctx.strokeStyle = "#e23b3b"; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(padL, Y(0.9891)); ctx.lineTo(padL + iw, Y(0.9891)); ctx.stroke();
+  ctx.setLineDash([]); ctx.fillStyle = "#e23b3b"; ctx.textAlign = "left";
+  ctx.fillText("目标 X=98.91%", padL + 6, Y(0.9891) - 6);
+  const curve = (fn, color) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 2.8; ctx.beginPath();
+    for (let i = 0; i <= 160; i++) {
+      const t = Math.pow(10, Math.log10(tMin) + (Math.log10(tMax) - Math.log10(tMin)) * i / 160);
+      const x = X(t), y = Y(fn(t));
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+  };
+  curve(t => 1 - Math.exp(-KEFF * t), "#1473c8");
+  curve(t => KEFF * t / (1 + KEFF * t), "#f07300");
+  // 到达点
+  [[T_JET, "#1473c8", "喷射 11.33 h"], [T_CSTR, "#f07300", "单釜 ≈227 h"]].forEach(([t, c, lab]) => {
+    ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X(t), Y(0.9891), 5.5, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(lab, X(t), Y(0.9891) + 22); ctx.font = "11px sans-serif";
+  });
+  // 当前时刻
+  const t = raceTime(raceP);
+  if (t > tMin) {
+    ctx.strokeStyle = "rgba(18,49,79,.45)"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(X(t), padT); ctx.lineTo(X(t), padT + ih); ctx.stroke();
+    [[1 - Math.exp(-KEFF * t), "#1473c8"], [KEFF * t / (1 + KEFF * t), "#f07300"]].forEach(([x, c]) => {
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X(t), Y(x), 5, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+    });
+  }
+  ctx.textAlign = "left"; ctx.font = "bold 12px sans-serif";
+  ctx.fillStyle = "#1473c8"; ctx.fillText("— 喷射·分段平推流", padL + 6, padT - 8);
+  ctx.fillStyle = "#f07300"; ctx.fillText("— 单釜·全混流", padL + 150, padT - 8);
+  ctx.fillStyle = "#7d9bb5"; ctx.font = "11px sans-serif";
+  ctx.fillText("横轴：时间（对数）", padL + iw - 118, padT - 8);
+}
+
+/* ============ 页签5：碳账计算器 ============ */
+function updateCarbon() {
+  const cap = +$("cb-cap").value;
+  const co2 = 0.5 * cap;
+  const trees = co2 * 1000 / 20, cars = co2 / 2.2;
+  $("cb-v-cap").textContent = cap + " t/a";
+  $("cb-co2").textContent = Math.round(co2).toLocaleString("zh-CN");
+  $("cb-trees").textContent = trees >= 10000 ? (trees / 10000).toFixed(1) + " 万" : Math.round(trees).toLocaleString("zh-CN");
+  $("cb-cars").textContent = Math.round(cars).toLocaleString("zh-CN");
+  $("cb-ec").innerHTML = cap.toLocaleString("zh-CN") + " <small>t/a</small>";
+  $("cb-eo").innerHTML = Math.round(5108 * cap / 10000).toLocaleString("zh-CN") + " <small>t/a</small>";
+  $("cb-rate").innerHTML = Math.round(624.7 * cap / 10000) + " <small>kg/h</small>";
+  $("cb-heat").innerHTML = Math.round(385 * cap / 10000) + " <small>kW</small>";
+  window.__carbon = { cap, co2, trees, cars };
+}
+$("cb-cap").addEventListener("input", updateCarbon);
+
+/* ============ v2 初始化 ============ */
+$("race-tjet").innerHTML = T_JET.toFixed(2) + " <small>h</small>";
+$("race-tcstr").innerHTML = "≈" + Math.round(T_CSTR) + " <small>h</small>";
+$("race-ratio").innerHTML = "≈" + Math.round(T_CSTR / T_JET) + " <small>×</small>";
+$("race-keff").innerHTML = KEFF.toFixed(3) + " <small>h⁻¹</small>";
+setSeg(15);
+updateNozzle();
+setRace(0);
+updateCarbon();
+showTab(location.hash.replace("#", "") || "panel", false);
+window.addEventListener("resize", () => { drawSeg(); drawRace(); });
+
 </script>
 </body>
 </html>
