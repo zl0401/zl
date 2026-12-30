@@ -98,14 +98,14 @@
     radial-gradient(700px 320px at 88% -60px,rgba(57,167,232,.20),transparent 65%),
     radial-gradient(560px 300px at -80px 120px,rgba(18,181,165,.14),transparent 65%),
     linear-gradient(180deg,#e6f1fc 0,#f7fbff 300px)}
-  .tabs{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 12px;position:sticky;top:8px;z-index:20;
-    background:rgba(247,251,255,.88);backdrop-filter:blur(6px);padding:7px;border:1px solid var(--line);border-radius:999px}
-  .tab{flex:1 1 auto;border:1px solid transparent;background:transparent;color:var(--muted);
-    border-radius:999px;padding:8px 10px;font-size:13.5px;cursor:pointer;white-space:nowrap;transition:.15s}
+  .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:2px 0 12px;position:sticky;top:8px;z-index:20;
+    background:rgba(247,251,255,.88);backdrop-filter:blur(6px);padding:7px;border:1px solid var(--line);border-radius:22px}
+  .tab{min-width:0;border:1px solid transparent;background:transparent;color:var(--muted);
+    border-radius:16px;padding:8px 4px;font-size:13px;cursor:pointer;white-space:normal;line-height:1.25;transition:.15s}
   .tab:hover{color:var(--blue);border-color:var(--line)}
   .tab.on{background:linear-gradient(90deg,var(--blue),var(--blue2));color:#fff;font-weight:700;
     box-shadow:0 4px 12px rgba(20,115,200,.28)}
-  @media(max-width:640px){.tab{font-size:12px;padding:7px 6px}}
+  @media(max-width:640px){.tab{font-size:11.5px;padding:7px 2px}}
   .tabpage{display:none}
   .tabpage.on{display:block;animation:fadein .25s ease}
   @keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -824,6 +824,8 @@ function drawScene(ts) {
   ctx.font = "700 " + fs + "px sans-serif"; ctx.fillStyle = "#0d9488";
   ctx.fillText("CO₂", xGas + 36, cy - g.rMix - 40);
   ctx.fillStyle = "#12314f";
+  ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 3.5;
+  ctx.strokeText("混合段", xNoz + (xMixEnd - xNoz) * 0.72, cy + g.rMix + 42);
   ctx.fillText("混合段", xNoz + (xMixEnd - xNoz) * 0.72, cy + g.rMix + 42);
   ctx.fillText("扩散段 · 半角 5°", xMixEnd + (xDiffEnd - xMixEnd) * 0.55, Math.max(16, cy - g.rDiffOut - 26));
   ctx.font = (fs - 1.5) + "px sans-serif"; ctx.fillStyle = "#5b7a96";
@@ -834,6 +836,8 @@ function drawScene(ts) {
   ctx.textAlign = "right";
   ctx.fillText("分离出口", W - 8, cy - g.rDiffOut * 0.72 - 26);
   ctx.font = (fs - 1.5) + "px sans-serif"; ctx.fillStyle = "#b35400";
+  ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 3.5;
+  ctx.strokeText(state.toutC.toFixed(1) + " °C · X=98.91%", W - 8, cy + g.rDiffOut * 0.72 + 20);
   ctx.fillText(state.toutC.toFixed(1) + " °C · X=98.91%", W - 8, cy + g.rDiffOut * 0.72 + 20);
   ctx.textAlign = "center";
   // 温度梯度图例
@@ -943,7 +947,7 @@ $("seg-reset").addEventListener("click", () => { stopSegPlay(); setSeg(1); });
 function drawSeg() {
   const cv = $("seg-chart"); if (!cv || !cv.getBoundingClientRect().width) return;
   const { ctx, w, h } = fitCanvas(cv);
-  const padL = 46, padR = 46, padT = 22, padB = 30, iw = w - padL - padR, ih = h - padT - padB;
+  const padL = 46, padR = 46, padT = 42, padB = 30, iw = w - padL - padR, ih = h - padT - padB;
   const vMax = 11, X = i => padL + iw * (i - 0.5) / 15, bw = iw / 15 * 0.62;
   const YV = v => padT + ih * (1 - v / vMax);
   const YT = t => padT + ih * (1 - (t - 98) / (118 - 98));
@@ -968,8 +972,9 @@ function drawSeg() {
     ctx.fillStyle = "#5b7a96"; ctx.textAlign = "center";
     ctx.fillText(s.i, X(s.i), h - 10);
     if (s.i === segCur) {
-      ctx.fillStyle = "#b35400"; ctx.font = "bold 12px sans-serif";
-      ctx.fillText("V" + s.i + "=" + s.v.toFixed(2) + " m³", X(s.i), y - 7);
+      ctx.font = "bold 12px sans-serif";
+      if (y < padT + 26) { ctx.fillStyle = "#ffffff"; ctx.fillText("V" + s.i + "=" + s.v.toFixed(2), X(s.i), y + 18); }
+      else { ctx.fillStyle = "#b35400"; ctx.fillText("V" + s.i + "=" + s.v.toFixed(2) + " m³", X(s.i), y - 7); }
       ctx.font = "11px sans-serif";
     }
   });
@@ -991,9 +996,9 @@ function drawSeg() {
     ctx.fillStyle = "#f07300"; ctx.beginPath(); ctx.arc(X(s.i), YX(s.x), s.i === segCur ? 5 : 3, 0, 7); ctx.fill();
   });
   ctx.font = "11px sans-serif"; ctx.textAlign = "left";
-  ctx.fillStyle = "#1473c8"; ctx.fillText("— 温度阶梯 100→115.67 °C", padL + 4, padT - 8);
-  ctx.fillStyle = "#f07300"; ctx.fillText("— 转化率前锋 →98.91%", padL + 190, padT - 8);
-  ctx.fillStyle = "#5b7a96"; ctx.fillText("柱：每段体积 V_i", padL + iw - 118, padT - 8);
+  ctx.fillStyle = "#1473c8"; ctx.fillText("— 温度阶梯 100→115.67 °C", padL + 4, 16);
+  ctx.fillStyle = "#f07300"; ctx.fillText("— 转化率前锋 →98.91%", padL + 4, 33);
+  ctx.fillStyle = "#5b7a96"; ctx.textAlign = "right"; ctx.fillText("柱：每段体积 V_i", padL + iw, 16); ctx.textAlign = "left";
 }
 
 /* ============ 页签3：喷嘴优化挑战 ============ */
@@ -1077,7 +1082,7 @@ $("race-scrub").addEventListener("input", e => { stopRace(); setRace(+e.target.v
 function drawRace() {
   const cv = $("race-chart"); if (!cv || !cv.getBoundingClientRect().width) return;
   const { ctx, w, h } = fitCanvas(cv);
-  const padL = 46, padR = 18, padT = 24, padB = 32, iw = w - padL - padR, ih = h - padT - padB;
+  const padL = 46, padR = 18, padT = 44, padB = 46, iw = w - padL - padR, ih = h - padT - padB;
   const tMin = 0.1, tMax = 300;
   const X = t => padL + iw * (Math.log10(Math.max(t, tMin)) - Math.log10(tMin)) / (Math.log10(tMax) - Math.log10(tMin));
   const Y = x => padT + ih * (1 - x);
@@ -1089,14 +1094,16 @@ function drawRace() {
     ctx.textAlign = "right"; ctx.fillText(Math.round(100 - 25 * g) + "%", padL - 5, y + 4);
   }
   [0.1, 1, 10, 100, 300].forEach(t => {
-    ctx.textAlign = "center"; ctx.fillText(t + " h", X(t), h - 12);
+    ctx.textAlign = "center"; ctx.fillText(t + " h", X(t), h - 24);
     ctx.strokeStyle = "#eef4fa"; ctx.beginPath(); ctx.moveTo(X(t), padT); ctx.lineTo(X(t), padT + ih); ctx.stroke();
   });
   // 目标线
   ctx.strokeStyle = "#e23b3b"; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.4;
   ctx.beginPath(); ctx.moveTo(padL, Y(0.9891)); ctx.lineTo(padL + iw, Y(0.9891)); ctx.stroke();
-  ctx.setLineDash([]); ctx.fillStyle = "#e23b3b"; ctx.textAlign = "left";
-  ctx.fillText("目标 X=98.91%", padL + 6, Y(0.9891) - 6);
+  ctx.setLineDash([]);
+  ctx.fillStyle = "rgba(255,255,255,.88)"; ctx.fillRect(padL + iw - 112, Y(0.9891) - 20, 108, 16);
+  ctx.fillStyle = "#e23b3b"; ctx.textAlign = "right";
+  ctx.fillText("目标 X=98.91%", padL + iw - 6, Y(0.9891) - 8); ctx.textAlign = "left";
   const curve = (fn, color) => {
     ctx.strokeStyle = color; ctx.lineWidth = 2.8; ctx.beginPath();
     for (let i = 0; i <= 160; i++) {
@@ -1126,10 +1133,10 @@ function drawRace() {
     });
   }
   ctx.textAlign = "left"; ctx.font = "bold 12px sans-serif";
-  ctx.fillStyle = "#1473c8"; ctx.fillText("— 喷射·分段平推流", padL + 6, padT - 8);
-  ctx.fillStyle = "#f07300"; ctx.fillText("— 单釜·全混流", padL + 150, padT - 8);
-  ctx.fillStyle = "#7d9bb5"; ctx.font = "11px sans-serif";
-  ctx.fillText("横轴：时间（对数）", padL + iw - 118, padT - 8);
+  ctx.fillStyle = "#1473c8"; ctx.fillText("— 喷射·分段平推流", padL + 6, 17);
+  ctx.fillStyle = "#f07300"; ctx.fillText("— 单釜·全混流", padL + 6, 35);
+  ctx.fillStyle = "#7d9bb5"; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("横轴：时间（对数）", padL + iw / 2, h - 6); ctx.textAlign = "left";
 }
 
 /* ============ 页签5：碳账计算器 ============ */
