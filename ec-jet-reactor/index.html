@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta name="color-scheme" content="light only">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>碳酸乙烯酯合成喷射反应器 · 可交互装置 v3</title>
 <style>
-  :root{
+  :root{color-scheme:light only;
     --bg:#eef4fb; --panel:#ffffff; --panel2:#f4f9ff; --ink:#12314f; --muted:#5b7a96;
     --blue:#1473c8; --blue2:#39a7e8; --cyan:#12b5a5; --amber:#f59e0b; --orange:#f07300;
     --red:#e23b3b; --green:#159947; --line:#d3e4f2; --soft:#e3f0fb;
@@ -1433,6 +1434,7 @@ function drawSpray(ts) {
   ctx.lineTo(nx, cy - gap); ctx.lineTo(nx, cy + gap);
   ctx.lineTo(nx - 34, cy + gap + 26); ctx.lineTo(0, cy + gap + 26);
   ctx.closePath(); ctx.fill(); ctx.stroke();
+  try {
   ctx.font = "bold 13px sans-serif"; ctx.textAlign = "left";
   [["dₙ=" + dn.toFixed(2) + " mm", 20], ["u=" + u.toFixed(1) + " m/s", h - 12]].forEach(([txt, ty]) => {
     const tw = ctx.measureText(txt).width + 14;
@@ -1440,6 +1442,7 @@ function drawSpray(ts) {
     ctx.beginPath(); ctx.roundRect(8, ty - 15, tw, 21, 7); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#1473c8"; ctx.fillText(txt, 15, ty);
   });
+  } catch(e) {}
   // 射流核心
   const jetLen = w * (0.25 + u / 25 * 0.45);
   const grad = ctx.createLinearGradient(nx, 0, nx + jetLen, 0);
