@@ -270,6 +270,37 @@
   .celebrate{animation:pop .5s ease}
   @keyframes pop{40%{transform:scale(1.12)}}
 
+
+  /* ===== v3 重叠修复 ===== */
+  html{scroll-padding-top:88px}
+  .tabpage,.play-card{scroll-margin-top:88px}
+  sub{font-size:.68em;vertical-align:-.18em;line-height:0}
+  sup{font-size:.68em;line-height:0}
+  .bigslider label,.ctrl label{justify-content:flex-start}
+  .bigslider label b,.ctrl label b{margin-left:auto}
+  /* panel 收紧画布 */
+  .stage{aspect-ratio:16/7.4;min-height:300px}
+  @media(max-width:640px){.stage{aspect-ratio:4/3.9;min-height:400px}}
+  /* segments 站点/液滴 */
+  .track-wrap{padding-top:50px}
+  .station.on{transform:scale(1.14)}
+  .droplet{top:8px;font-size:23px}
+  /* race 标签/百分比移出赛道，旗在赛道外 */
+  .lanes{padding-right:50px}
+  .lane-wrap{margin-bottom:12px}
+  .lane-head{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 5px}
+  .lane-head .who{font-size:14px;font-weight:800}
+  .lane-head .pct{font-size:27px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+  .lane-wrap.jet .pct{color:var(--blue)} .lane-wrap.kettle .pct{color:var(--orange)}
+  .lane{height:56px;overflow:visible;margin-bottom:0}
+  .lane .fillbar{border-radius:16px}
+  .lane .runner{font-size:36px;z-index:3}
+  .lane .flag{right:-46px;font-size:27px}
+  /* carbon 气泡置于数字下层 */
+  .carbon-hero .bignum,.carbon-hero .cap{position:relative;z-index:2;
+    text-shadow:0 0 10px rgba(255,255,255,.95),0 0 4px rgba(255,255,255,.95)}
+  .co2bub{z-index:0;opacity:.55}
+
 </style>
 </head>
 <body>
@@ -483,12 +514,14 @@
   <div class="card play-card">
     <h2>🏁 釜式 vs 喷射竞速</h2>
     <div class="lanes">
-      <div class="lane jet"><div class="fillbar" id="lane-jet-fill"></div><div class="dash"></div>
-        <div class="who">🚀 喷射 · 分段平推流</div><div class="runner" id="lane-jet">🚀</div>
-        <div class="pct" id="lane-jet-pct">0%</div><div class="flag">🏁</div></div>
-      <div class="lane kettle"><div class="fillbar" id="lane-cstr-fill"></div><div class="dash"></div>
-        <div class="who">🫙 单釜 · 全混流</div><div class="runner" id="lane-cstr">🫙</div>
-        <div class="pct" id="lane-cstr-pct">0%</div><div class="flag">🏁</div></div>
+      <div class="lane-wrap jet">
+        <div class="lane-head"><span class="who">🚀 喷射 · 分段平推流</span><span class="pct" id="lane-jet-pct">0%</span></div>
+        <div class="lane jet"><div class="fillbar" id="lane-jet-fill"></div><div class="dash"></div>
+        <div class="runner" id="lane-jet">🚀</div><div class="flag">🏁</div></div></div>
+      <div class="lane-wrap kettle">
+        <div class="lane-head"><span class="who">🫙 单釜 · 全混流</span><span class="pct" id="lane-cstr-pct">0%</span></div>
+        <div class="lane kettle"><div class="fillbar" id="lane-cstr-fill"></div><div class="dash"></div>
+        <div class="runner" id="lane-cstr">🫙</div><div class="flag">🏁</div></div></div>
     </div>
     <details class="principle"><summary>💡 原理</summary>同一目标转化率 98.91%（单釜 k 取剖面均值温度近似）：分段平推流（喷射扩散段近似）与单釜全混流（CSTR）谁先到达？全混流釜内浓度处处等于出口低浓度，尾部被 (1−X) 拖住——这就是连续化分段设计相对单釜的体积优势来源。</details>
     <canvas class="chart2" id="race-chart"></canvas>
@@ -776,13 +809,15 @@ function layout() {
   const rDiffIn = rMix;
   const rDiffOut = Math.min(H * (portrait ? 0.30 : 0.34), (xDiffEnd - xMixEnd) * 0.42);
   geom = { portrait, cy, x0, xNoz, xMixEnd, xDiffEnd, xOut, rIn, rThroat, rMix, rDiffIn, rDiffOut };
+  const xGasHs = xNoz + (xMixEnd - xNoz) * 0.30;
   hotspots = [
-    { key: "nozzle",   x: (x0 + xNoz) / 2 + 8, y: cy - rIn - 46, n: "1" },
-    { key: "suction",  x: xNoz + (xMixEnd - xNoz) * 0.30, y: cy - rMix - 34, n: "2" },
-    { key: "mixing",   x: xNoz + (xMixEnd - xNoz) * 0.72, y: cy + rMix + 24, n: "3" },
-    { key: "diffuser", x: xMixEnd + (xDiffEnd - xMixEnd) * 0.55, y: cy - rDiffOut * 0.72 - 16, n: "4" },
-    { key: "jacket",   x: xMixEnd + (xDiffEnd - xMixEnd) * 0.30, y: cy + rDiffOut * 0.55 + 26, n: "5" },
-    { key: "outlet",   x: (xDiffEnd + xOut) / 2, y: cy - rDiffOut * 0.45, n: "6" }
+    { key: "nozzle",   x: xNoz - 14, y: cy, n: "1" },
+    { key: "suction",  x: xGasHs, y: cy - rMix - 62, n: "2" },
+    { key: "mixing",   x: xNoz + (xMixEnd - xNoz) * 0.72, y: cy, n: "3" },
+    { key: "diffuser", x: xMixEnd + (xDiffEnd - xMixEnd) * 0.55, y: cy - rDiffOut * 0.38, n: "4" },
+    { key: "jacket",   x: xMixEnd + (xDiffEnd - xMixEnd) * 0.18,
+      y: cy + (rDiffIn + (rDiffOut - rDiffIn) * 0.18) + 15, n: "5" },
+    { key: "outlet",   x: (xDiffEnd + xOut) / 2, y: cy, n: "6" }
   ];
 }
 scene.addEventListener("click", e => {
@@ -957,16 +992,16 @@ function drawScene(ts) {
   ctx.fillText("EO+EC+催化剂", (x0 + xNoz) / 2, cy - g.rIn - 11);
   ctx.fillText(state.tinC.toFixed(0) + " °C", (x0 + xNoz) / 2, cy + g.rIn + 18);
   ctx.font = "700 " + fs + "px sans-serif"; ctx.fillStyle = "#0d9488";
-  ctx.fillText("CO₂", xGas + 36, cy - g.rMix - 40);
+  ctx.fillText("CO₂", xGas + 44, cy - g.rMix - 48);
   ctx.fillStyle = "#12314f";
   ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 3.5;
-  ctx.strokeText("混合段", xNoz + (xMixEnd - xNoz) * 0.72, cy + g.rMix + 42);
-  ctx.fillText("混合段", xNoz + (xMixEnd - xNoz) * 0.72, cy + g.rMix + 42);
+  ctx.strokeText("混合段", xNoz + (xMixEnd - xNoz) * 0.82, cy + g.rMix + 44);
+  ctx.fillText("混合段", xNoz + (xMixEnd - xNoz) * 0.82, cy + g.rMix + 44);
   ctx.fillText("扩散段 · 半角 5°", xMixEnd + (xDiffEnd - xMixEnd) * 0.55, Math.max(16, cy - g.rDiffOut - 26));
   ctx.font = (fs - 1.5) + "px sans-serif"; ctx.fillStyle = "#5b7a96";
   ctx.fillText("L=" + state.L.toFixed(2) + " m · Dout=" + state.dout.toFixed(2) + " m",
                xMixEnd + (xDiffEnd - xMixEnd) * 0.55, Math.max(31, cy - g.rDiffOut - 11));
-  ctx.fillText("分区夹套移热", xMixEnd + (xDiffEnd - xMixEnd) * 0.30, cy + g.rDiffOut * 0.55 + 44);
+  ctx.fillText("分区夹套移热", xMixEnd + (xDiffEnd - xMixEnd) * 0.44, cy + g.rDiffOut * 0.62 + 42);
   ctx.font = "700 " + fs + "px sans-serif"; ctx.fillStyle = "#12314f";
   ctx.textAlign = "right";
   ctx.fillText("分离出口", W - 8, cy - g.rDiffOut * 0.72 - 26);
@@ -976,15 +1011,16 @@ function drawScene(ts) {
   ctx.fillText(state.toutC.toFixed(1) + " °C · X=98.91%", W - 8, cy + g.rDiffOut * 0.72 + 20);
   ctx.textAlign = "center";
   // 温度梯度图例
-  const lx = xMixEnd + (xDiffEnd - xMixEnd) * 0.62, lw = (xDiffEnd - xMixEnd) * 0.30;
-  const ly = H - 26;
+  const lx = xMixEnd + (xDiffEnd - xMixEnd) * 0.58, lw = (xDiffEnd - xMixEnd) * 0.36;
+  const ly = H - 34;
   const lg = ctx.createLinearGradient(lx, 0, lx + lw, 0);
   lg.addColorStop(0, "#bfe0f7"); lg.addColorStop(0.6, "#ffe1ae"); lg.addColorStop(1, "#ffb27a");
   ctx.fillStyle = lg; ctx.fillRect(lx, ly, lw, 8);
   ctx.strokeStyle = "#b9d2e6"; ctx.strokeRect(lx, ly, lw, 8);
   ctx.fillStyle = "#5b7a96"; ctx.font = "10.5px sans-serif";
-  ctx.textAlign = "left"; ctx.fillText(state.tinC.toFixed(0) + "°C", lx, ly - 4);
-  ctx.textAlign = "right"; ctx.fillText(state.toutC.toFixed(1) + "°C 沿程温度", lx + lw, ly - 4);
+  ctx.textAlign = "left"; ctx.fillText("沿程温度", lx, ly - 5);
+  ctx.fillText(state.tinC.toFixed(0) + "°C", lx, ly + 20);
+  ctx.textAlign = "right"; ctx.fillText(state.toutC.toFixed(1) + "°C", lx + lw, ly + 20);
 
   /* --- 热点编号 --- */
   for (const hs of hotspots) {
@@ -1123,12 +1159,6 @@ function drawSeg() {
     ctx.beginPath(); ctx.roundRect(x, y, bw, padT + ih - y, 4); ctx.fill();
     ctx.fillStyle = "#5b7a96"; ctx.textAlign = "center";
     ctx.fillText(s.i, X(s.i), h - 10);
-    if (s.i === segCur) {
-      ctx.font = "bold 12px sans-serif";
-      if (y < padT + 26) { ctx.fillStyle = "#ffffff"; ctx.fillText("V" + s.i + "=" + s.v.toFixed(2), X(s.i), y + 18); }
-      else { ctx.fillStyle = "#b35400"; ctx.fillText("V" + s.i + "=" + s.v.toFixed(2) + " m³", X(s.i), y - 7); }
-      ctx.font = "11px sans-serif";
-    }
   });
   // 温度阶梯
   ctx.strokeStyle = "#1473c8"; ctx.lineWidth = 2.5; ctx.beginPath();
@@ -1147,6 +1177,16 @@ function drawSeg() {
   SEG_DATA.forEach(s => {
     ctx.fillStyle = "#f07300"; ctx.beginPath(); ctx.arc(X(s.i), YX(s.x), s.i === segCur ? 5 : 3, 0, 7); ctx.fill();
   });
+  // 当前段 V 标签（最后画 + 白底，避免被柱/线遮住）
+  const cs = SEG_DATA[segCur - 1], cyV = YV(cs.v);
+  const vLab = "V" + cs.i + "=" + cs.v.toFixed(2) + " m³";
+  ctx.font = "bold 12px sans-serif";
+  const vW = ctx.measureText(vLab).width + 12;
+  const vX = Math.min(Math.max(X(cs.i), padL + vW / 2), padL + iw - vW / 2);
+  const vY = cyV < padT + 30 ? cyV + 24 : cyV - 10;
+  ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.strokeStyle = "#f0b27a"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(vX - vW / 2, vY - 14, vW, 19, 6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#b35400"; ctx.textAlign = "center"; ctx.fillText(vLab, vX, vY);
   ctx.font = "11px sans-serif"; ctx.textAlign = "left";
   ctx.fillStyle = "#1473c8"; ctx.fillText("— 温度阶梯 100→115.67 °C", padL + 4, 16);
   ctx.fillStyle = "#f07300"; ctx.fillText("— 转化率前锋 →98.91%", padL + 4, 33);
@@ -1229,7 +1269,7 @@ function setRace(p) {
   $("race-xcstr").textContent = (xc * 100).toFixed(1) + "%" + (t >= T_CSTR ? " ✓ 到达" : "");
   $("race-bar-jet").style.width = (xj * 100) + "%";
   $("race-bar-cstr").style.width = (xc * 100) + "%";
-  const pos = x => (4 + Math.min(x,1) * 82) + "%";
+  const pos = x => (3 + Math.min(x,1) * 90) + "%";
   $("lane-jet").style.left = pos(xj); $("lane-cstr").style.left = pos(xc);
   $("lane-jet-fill").style.width = (xj*100) + "%";
   $("lane-cstr-fill").style.width = (xc*100) + "%";
@@ -1300,8 +1340,10 @@ function drawRace() {
   [[T_JET, "#1473c8", "喷射 11.33 h"], [T_CSTR, "#f07300", "单釜 ≈287 h"]].forEach(([t, c, lab]) => {
     ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X(t), Y(0.9891), 5.5, 0, 7); ctx.fill();
     ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(lab, X(t), Y(0.9891) + 22); ctx.font = "11px sans-serif";
+    ctx.font = "bold 12px sans-serif";
+    if (X(t) > padL + iw - 52) { ctx.textAlign = "right"; ctx.fillText(lab, padL + iw - 2, Y(0.9891) + 22); }
+    else { ctx.textAlign = "center"; ctx.fillText(lab, X(t), Y(0.9891) + 22); }
+    ctx.font = "11px sans-serif";
   });
   // 当前时刻
   const t = raceTime(raceP);
@@ -1378,7 +1420,7 @@ function drawSpray(ts) {
   }
   const ctx = sprayCtx; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const w = rct.width, h = rct.height;
-  const cy = h / 2, nx = w * 0.16;
+  const cy = h / 2, nx = Math.max(w * 0.20, 92);
   ctx.clearRect(0, 0, w, h);
   const { dn, u, d32 } = sprayState;
   const gap = 6 + dn * 3.2;                       // 喷嘴开口随dn
@@ -1389,9 +1431,13 @@ function drawSpray(ts) {
   ctx.lineTo(nx, cy - gap); ctx.lineTo(nx, cy + gap);
   ctx.lineTo(nx - 34, cy + gap + 26); ctx.lineTo(0, cy + gap + 26);
   ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#1473c8"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
-  ctx.fillText("dₙ=" + dn.toFixed(2) + " mm", nx - 46, cy - gap - 36);
-  ctx.fillText("u=" + u.toFixed(1) + " m/s", nx - 46, cy + gap + 48);
+  ctx.font = "bold 13px sans-serif"; ctx.textAlign = "left";
+  [["dₙ=" + dn.toFixed(2) + " mm", 20], ["u=" + u.toFixed(1) + " m/s", h - 12]].forEach(([txt, ty]) => {
+    const tw = ctx.measureText(txt).width + 14;
+    ctx.fillStyle = "rgba(255,255,255,.88)"; ctx.strokeStyle = "#b9d2e6"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(8, ty - 15, tw, 21, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#1473c8"; ctx.fillText(txt, 15, ty);
+  });
   // 射流核心
   const jetLen = w * (0.25 + u / 25 * 0.45);
   const grad = ctx.createLinearGradient(nx, 0, nx + jetLen, 0);
