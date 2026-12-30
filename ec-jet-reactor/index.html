@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>碳酸乙烯酯合成喷射反应器 · 可交互装置 v2</title>
+<title>碳酸乙烯酯合成喷射反应器 · 可交互装置 v3</title>
 <style>
   :root{
     --bg:#eef4fb; --panel:#ffffff; --panel2:#f4f9ff; --ink:#12314f; --muted:#5b7a96;
@@ -158,59 +158,139 @@
   .carbon-box .cap{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5}
   .carbon-box svg{width:64px;height:48px}
 
+
+  /* ===== v3 视觉优先 ===== */
+  body{padding:10px 10px 18px}
+  header{margin-bottom:6px}.badge{display:none}
+  h1{font-size:clamp(18px,4.6vw,26px)}
+  .card{border-radius:20px}
+  .play-card{padding:14px}
+  .play-card h2{font-size:20px}
+  .desc,.note,.da-note{display:none!important}
+  details.principle{margin-top:12px;background:var(--soft);border:1px dashed var(--line);
+    border-radius:14px;padding:8px 14px;font-size:13px;line-height:1.7;color:var(--ink)}
+  details.principle summary{cursor:pointer;font-weight:700;color:var(--blue);font-size:13.5px;
+    list-style:none;padding:4px 0}
+  details.principle summary::-webkit-details-marker{display:none}
+  details.principle summary::after{content:" ▾"}
+  details.principle[open ] summary::after{content:" ▴"}
+  /* 大号滑杆 */
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;
+    background:linear-gradient(90deg,#bfe0f7,#39a7e8);outline:none;cursor:pointer;margin:10px 0 4px}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;
+    background:#fff;border:4px solid var(--blue);box-shadow:0 3px 10px rgba(20,115,200,.4);cursor:grab}
+  input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;
+    border:4px solid var(--blue);box-shadow:0 3px 10px rgba(20,115,200,.4);cursor:grab}
+  .ctrl label{font-size:13.5px}.ctrl label b{font-size:18px}
+  .bigslider label{font-size:14.5px}.bigslider label b{font-size:20px}
+  .btn{padding:12px 26px;font-size:15.5px;border-radius:999px;box-shadow:0 4px 14px rgba(20,115,200,.3)}
+  /* panel */
+  .stage{aspect-ratio:16/8.6;min-height:340px;border-radius:16px}
+  @media(max-width:640px){.stage{aspect-ratio:4/4.4;min-height:460px}}
+  .hotrow{display:none}
+  .hotinfo{position:relative;border-radius:16px;font-size:14.5px;padding:12px 16px;min-height:0;
+    background:linear-gradient(90deg,#eaf4fd,#e6f7f3)}
+  .readout{gap:9px}
+  .ro{border-radius:16px;padding:12px 14px;text-align:center}
+  .ro .v{font-size:clamp(21px,5.4vw,29px)}
+  .ro .k{font-size:12px}
+  .console h3,.lower h3{font-size:15px}
+  #chart{height:190px}
+  /* 15站旅程 */
+  .track-wrap{position:relative;margin:26px 4px 8px;padding:34px 8px 30px;border-radius:16px;
+    background:linear-gradient(90deg,#bfe0f7,#ffe9c4 62%,#ffb27a);border:1px solid var(--line)}
+  .track-line{position:absolute;left:26px;right:26px;top:50%;height:6px;margin-top:-3px;border-radius:3px;
+    background:rgba(255,255,255,.75)}
+  .track-fill{position:absolute;left:26px;top:50%;height:6px;margin-top:-3px;border-radius:3px;
+    background:var(--blue);width:0;transition:width .45s ease}
+  .stations{position:relative;display:flex;justify-content:space-between}
+  .station{width:30px;height:30px;border-radius:50%;border:3px solid #fff;background:#c9dfef;color:#5b7a96;
+    font-size:11.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    transition:.25s;z-index:2;padding:0}
+  .station.done{background:var(--blue2);color:#fff}
+  .station.on{background:var(--orange);color:#fff;transform:scale(1.35);
+    box-shadow:0 4px 14px rgba(240,115,0,.5)}
+  @media(max-width:640px){.station{width:21px;height:21px;font-size:9.5px;border-width:2px}
+    .track-line{left:16px;right:16px}.track-fill{left:16px}}
+  .droplet{position:absolute;top:2px;font-size:26px;transform:translateX(-50%);transition:left .45s ease;z-index:3}
+  .track-lab{display:flex;justify-content:space-between;font-size:12px;color:#7a5a2e;margin-top:8px;font-weight:700}
+  .hero3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+  .hero3 .h{border-radius:18px;padding:14px 8px;text-align:center;color:#fff}
+  .hero3 .h .n{font-size:clamp(26px,7vw,40px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+  .hero3 .h .t{font-size:12.5px;opacity:.92}
+  .hero3 .ht{background:linear-gradient(135deg,#f59e0b,#f07300)}
+  .hero3 .hx{background:linear-gradient(135deg,#1473c8,#39a7e8)}
+  .hero3 .hv{background:linear-gradient(135deg,#0d9488,#12b5a5)}
+  #seg-chart{height:190px!important}
+  .segbtns{display:none}
+  /* 喷嘴 */
+  #nz-spray{width:100%;height:250px;display:block;border-radius:16px;border:1px solid var(--line);
+    background:linear-gradient(180deg,#f2f9ff,#e2f1fd)}
+  @media(max-width:640px){#nz-spray{height:220px}}
+  .score{font-size:72px}
+  .stars{font-size:30px;letter-spacing:4px;color:#f5b301;line-height:1}
+  .stars .off{color:#d7e5f1}
+  /* 竞速赛道 */
+  .lanes{position:relative;margin:8px 0 4px}
+  .lane{position:relative;height:74px;border-radius:16px;margin-bottom:10px;overflow:hidden;
+    border:1px solid var(--line)}
+  .lane.jet{background:linear-gradient(90deg,#e3f2fd,#cdeafd)}
+  .lane.kettle{background:linear-gradient(90deg,#fdf0e0,#fde3c8)}
+  .lane .fillbar{position:absolute;left:0;top:0;bottom:0;width:0;opacity:.45}
+  .lane.jet .fillbar{background:linear-gradient(90deg,#39a7e8,#1473c8)}
+  .lane.kettle .fillbar{background:linear-gradient(90deg,#f6c177,#f07300)}
+  .lane .runner{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:40px;left:4%;
+    transition:left .08s linear;filter:drop-shadow(0 3px 5px rgba(18,60,110,.3));z-index:2}
+  .lane .who{position:absolute;left:12px;top:7px;font-size:13px;font-weight:800;z-index:2}
+  .lane .pct{position:absolute;right:52px;top:50%;transform:translateY(-50%);font-size:30px;
+    font-weight:900;font-variant-numeric:tabular-nums;z-index:2}
+  .lane.jet .pct{color:var(--blue)}.lane.kettle .pct{color:var(--orange)}
+  .lane .flag{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:26px;z-index:2}
+  .lane .dash{position:absolute;left:0;right:0;top:50%;border-top:3px dashed rgba(255,255,255,.8)}
+  #race-chart{height:190px!important}
+  .prog{display:none}
+  /* 碳账 */
+  .carbon-hero{position:relative;border-radius:18px;overflow:hidden;padding:18px 14px;text-align:center;
+    background:linear-gradient(180deg,#e8f6ee,#e3f2fd);border:1px solid var(--line);margin-bottom:12px}
+  .carbon-hero .bignum{font-size:clamp(44px,11vw,68px);font-weight:900;color:#0d7a55;line-height:1.05;
+    font-variant-numeric:tabular-nums}
+  .carbon-hero .cap{font-size:14px;color:var(--muted);font-weight:700}
+  .co2bub{position:absolute;bottom:-30px;border-radius:50%;background:rgba(57,167,232,.28);
+    border:1.5px solid rgba(20,115,200,.45);color:#1473c8;font-size:10px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;animation:rise linear infinite}
+  @keyframes rise{to{transform:translateY(-260px);opacity:0}}
+  .icon-grid{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;font-size:24px;line-height:1.25;
+    min-height:34px;margin:6px 0 2px}
+  .carbon-box .num{font-size:34px}
+  /* 庆祝粒子 */
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+  .confetti i{position:absolute;top:-14px;width:10px;height:14px;border-radius:3px;opacity:.95;
+    animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(108vh) rotate(680deg);opacity:.15}}
+  .celebrate{animation:pop .5s ease}
+  @keyframes pop{40%{transform:scale(1.12)}}
+
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>碳酸乙烯酯合成<span class="accent">喷射反应器</span> · 可交互装置</h1>
-    <div class="sub">EO(l) + CO₂(g) → EC(l)　|　文丘里喷射 · 气液传质—反应—移热三场耦合　|　拖动滑杆实时重算（15 段等温升分段平推流模型）</div>
+    <div class="sub">EO + CO₂ → EC · 拖一拖、玩一玩，参数实时重算</div>
   </div>
   <div class="badge">基准工况 1 万吨/年 · 4 线并联 · 五个玩法</div>
 </header>
 
 
 <nav class="tabs" id="tabs" aria-label="交互玩法页签">
-  <button class="tab on" data-tab="panel">① 主控制面板</button>
-  <button class="tab" data-tab="segments">② 十五段递推</button>
-  <button class="tab" data-tab="nozzle">③ 喷嘴优化挑战</button>
-  <button class="tab" data-tab="race">④ 釜式 vs 喷射竞速</button>
-  <button class="tab" data-tab="carbon">⑤ 碳账计算器</button>
+  <button class="tab on" data-tab="panel">🎛️ 面板</button>
+  <button class="tab" data-tab="segments">🚉 15站</button>
+  <button class="tab" data-tab="nozzle">🎯 喷嘴</button>
+  <button class="tab" data-tab="race">🏁 竞速</button>
+  <button class="tab" data-tab="carbon">🌳 碳账</button>
 </nav>
 <noscript><style>.tabpage{display:block!important}.tabs{display:none}</style></noscript>
 <section class="tabpage on" id="tab-panel">
-
-<!-- 控制面板 -->
-<section class="card console">
-  <h3>控制面板 <span>— 滑杆即工况，读数与曲线同步重算</span></h3>
-  <div class="controls">
-    <div class="ctrl">
-      <label>产能 EC <b id="v-cap">10000 t/a</b></label>
-      <input type="range" id="s-cap" min="2000" max="20000" step="500" value="10000">
-      <div class="ticks"><span>2000</span><span>20000</span></div>
-    </div>
-    <div class="ctrl">
-      <label>入口温度 <b id="v-tin">100.0 °C</b></label>
-      <input type="range" id="s-tin" min="90" max="120" step="0.5" value="100">
-      <div class="ticks"><span>90</span><span>120</span></div>
-    </div>
-    <div class="ctrl">
-      <label>CO₂/EO 摩尔比 <b id="v-ratio">1.10</b></label>
-      <input type="range" id="s-ratio" min="1" max="1.5" step="0.01" value="1.10">
-      <div class="ticks"><span>1.00</span><span>1.50</span></div>
-    </div>
-    <div class="ctrl">
-      <label>气泡/液滴 d₃₂ <b id="v-d32">385 μm</b></label>
-      <input type="range" id="s-d32" min="200" max="600" step="5" value="385">
-      <div class="ticks"><span>200</span><span>600</span></div>
-    </div>
-    <div class="ctrl">
-      <label>并联线数 <b id="v-trains">4 线</b></label>
-      <input type="range" id="s-trains" min="1" max="8" step="1" value="4">
-      <div class="ticks"><span>1</span><span>8</span></div>
-    </div>
-  </div>
-</section>
 
 <!-- 主图 -->
 <section class="card stage-card">
@@ -255,7 +335,39 @@
     <button class="hot" data-hot="jacket">⑤ 分区夹套</button>
     <button class="hot" data-hot="outlet">⑥ 分离出口</button>
   </div>
-  <div class="hotinfo" id="hotinfo"><b>部件热点：</b>点击上方按钮或图中编号圆点，查看各部件作用。射流卷吸 CO₂ 形成微气泡，沿扩散段温度由入口升至出口、EO 转化率升至 98.91%。</div>
+  <div class="hotinfo" id="hotinfo">👆 点图上编号圆点，看看每个部件干什么</div>
+</section>
+
+<!-- 控制面板 -->
+<section class="card console">
+  <h3>🎛️ 拖一拖试试</h3>
+  <div class="controls">
+    <div class="ctrl">
+      <label>产能 EC <b id="v-cap">10000 t/a</b></label>
+      <input type="range" id="s-cap" min="2000" max="20000" step="500" value="10000">
+      <div class="ticks"><span>2000</span><span>20000</span></div>
+    </div>
+    <div class="ctrl">
+      <label>入口温度 <b id="v-tin">100.0 °C</b></label>
+      <input type="range" id="s-tin" min="90" max="120" step="0.5" value="100">
+      <div class="ticks"><span>90</span><span>120</span></div>
+    </div>
+    <div class="ctrl">
+      <label>CO₂/EO 摩尔比 <b id="v-ratio">1.10</b></label>
+      <input type="range" id="s-ratio" min="1" max="1.5" step="0.01" value="1.10">
+      <div class="ticks"><span>1.00</span><span>1.50</span></div>
+    </div>
+    <div class="ctrl">
+      <label>气泡/液滴 d₃₂ <b id="v-d32">385 μm</b></label>
+      <input type="range" id="s-d32" min="200" max="600" step="5" value="385">
+      <div class="ticks"><span>200</span><span>600</span></div>
+    </div>
+    <div class="ctrl">
+      <label>并联线数 <b id="v-trains">4 线</b></label>
+      <input type="range" id="s-trains" min="1" max="8" step="1" value="4">
+      <div class="ticks"><span>1</span><span>8</span></div>
+    </div>
+  </div>
 </section>
 
 <!-- 读数 -->
@@ -300,8 +412,17 @@
 <!-- ===== 页签2：十五段递推 ===== -->
 <section class="tabpage" id="tab-segments">
   <div class="card play-card">
-    <h2>十五段等温升递推模拟</h2>
-    <div class="desc">基准工况下扩散段被离散为 15 个等温升微元（约 1.045 K/段），每段 ΔX 相等（6.594%）。点任意段号或按播放，看温度阶梯、转化率前锋与每段体积 V<sub>i</sub> 如何推进——注意第 15 段：(1−X) 只剩约 1%，为冲到 98.91% 独占约 36% 持液体积，是全设备的尺寸决定段。</div>
+    <h2>🚉 15 站旅程</h2>
+    <details class="principle"><summary>💡 原理</summary>基准工况下扩散段被离散为 15 个等温升微元（约 1.045 K/段），每段 ΔX 相等（6.594%）。点任意段号或按播放，看温度阶梯、转化率前锋与每段体积 V<sub>i</sub> 如何推进——注意第 15 段：(1−X) 只剩约 1%，为冲到 98.91% 独占约 36% 持液体积，是全设备的尺寸决定段。</details>
+    <div class="track-wrap"><div class="droplet" id="seg-drop">💧</div>
+    <div class="track-line"></div><div class="track-fill" id="seg-fill"></div>
+    <div class="stations" id="seg-stations"></div>
+    <div class="track-lab"><span>🚪 入口 100 °C</span><span>15 站 · 每站 +1.045 °C</span><span>🏁 115.67 °C</span></div></div>
+    <div class="hero3">
+      <div class="h ht"><div class="n" id="hero-t">115.2°</div><div class="t">🌡️ 本站温度</div></div>
+      <div class="h hx"><div class="n" id="hero-x">98.91%</div><div class="t">🎯 转化率 X</div></div>
+      <div class="h hv"><div class="n" id="hero-v">10.15</div><div class="t">🛢️ 本站体积 m³</div></div>
+    </div>
     <canvas class="chart2" id="seg-chart"></canvas>
     <div class="btnrow">
       <button class="btn" id="seg-play">▶ 播放递推</button>
@@ -319,15 +440,16 @@
       <div class="stat"><div class="k">累计停留 ΣΔτ</div><div class="v" id="seg-cumtau">11.33 <small>h</small></div></div>
       <div class="stat cool"><div class="k">本段占总持液</div><div class="v" id="seg-share">36.2 <small>%</small></div></div>
     </div>
-    <div class="note" id="seg-note"><b>读图：</b>柱为每段体积 V<sub>i</sub>（左轴），蓝线为温度阶梯（100→115.67 °C），橙线为转化率前锋（0→98.91%）。前 14 段体积缓慢爬升，末段陡增——这正是分段平推流尾部 (1−X) 衰减的代价，也是工程上常把目标转化率与未反应 EO 回收统筹考虑的原因。</div>
+    <details class="principle"><summary>💡 原理</summary><div><b>读图：</b>柱为每段体积 V<sub>i</sub>（左轴），蓝线为温度阶梯（100→115.67 °C），橙线为转化率前锋（0→98.91%）。前 14 段体积缓慢爬升，末段陡增——这正是分段平推流尾部 (1−X) 衰减的代价，也是工程上常把目标转化率与未反应 EO 回收统筹考虑的原因。</div></details>
   </div>
 </section>
 
 <!-- ===== 页签3：喷嘴优化挑战 ===== -->
 <section class="tabpage" id="tab-nozzle">
   <div class="card play-card">
-    <h2>喷嘴优化小挑战</h2>
-    <div class="desc">拖动喷嘴直径 d<sub>n</sub> 与射流速度 u，找一组让气泡粒径 d₃₂ 接近最优 385 μm、破碎充分（We<sub>g</sub> &gt; 12）、压降不过大、且单线流量与基准匹配的组合。评分满分 100，基准设计点（d<sub>n</sub>=3.96 mm、u=13 m/s）即满分附近。</div>
+    <h2>🎯 喷嘴优化挑战</h2>
+    <canvas id="nz-spray"></canvas>
+    <details class="principle"><summary>💡 原理</summary>拖动喷嘴直径 d<sub>n</sub> 与射流速度 u，找一组让气泡粒径 d₃₂ 接近最优 385 μm、破碎充分（We<sub>g</sub> &gt; 12）、压降不过大、且单线流量与基准匹配的组合。评分满分 100，基准设计点（d<sub>n</sub>=3.96 mm、u=13 m/s）即满分附近。</details>
     <div class="bigslider">
       <label>喷嘴直径 d<sub>n</sub> <b id="nz-v-dn">3.96 mm</b></label>
       <input type="range" id="nz-dn" min="2" max="8" step="0.02" value="3.96">
@@ -341,7 +463,7 @@
     <div class="scorewrap">
       <div class="score"><span id="nz-score">100</span><small> / 100</small></div>
       <div class="meter"><i id="nz-meter" style="width:100%"></i></div>
-      <div class="grade" id="nz-grade">🏆 基准设计点</div>
+      <div><div class="stars" id="nz-stars">★★★★★</div><div class="grade" id="nz-grade">🏆 基准设计点</div></div>
     </div>
     <div class="statgrid">
       <div class="stat blue"><div class="k">估算 d₃₂（目标 385 μm）</div><div class="v" id="nz-d32">385 <small>μm</small></div></div>
@@ -352,15 +474,23 @@
       <div class="stat blue"><div class="k">比表面积 a（ε<sub>G</sub>=0.10）</div><div class="v" id="nz-a">1557 <small>m²/m³</small></div></div>
     </div>
     <div class="note" id="nz-note"><b>提示：</b>u 太小剪切不足、气泡变粗；u 太大压降按 u² 涨、能耗与冲蚀上升；d<sub>n</sub> 变大在同速下流量超标、粒径变粗。试着把 u 拖到 8 m/s 再把 d<sub>n</sub> 缩小补偿，看评分如何权衡。</div>
-    <div class="desc" style="margin-top:8px">模型说明：d₃₂ 为以基准点（d<sub>n</sub>=3.96 mm、u=13 m/s、d₃₂=385 μm）标定的估算相关式 d₃₂=385·(d<sub>n</sub>/3.96)<sup>0.35</sup>·(13/u)<sup>0.9</sup> μm，仅用于趋势演示；We<sub>g</sub>=ρ<sub>g</sub>u<sub>rel</sub>²d₃₂/σ（ρ<sub>g</sub>≈41.7 kg/m³、σ≈0.030 N/m、u<sub>rel</sub>≈0.77u），Oh=μ/√(ρσd₃₂)，Δp≈½·1050·u²。工程尺寸以计算书为准。</div>
+    <details class="principle"><summary>💡 原理</summary>模型说明：d₃₂ 为以基准点（d<sub>n</sub>=3.96 mm、u=13 m/s、d₃₂=385 μm）标定的估算相关式 d₃₂=385·(d<sub>n</sub>/3.96)<sup>0.35</sup>·(13/u)<sup>0.9</sup> μm，仅用于趋势演示；We<sub>g</sub>=ρ<sub>g</sub>u<sub>rel</sub>²d₃₂/σ（ρ<sub>g</sub>≈41.7 kg/m³、σ≈0.030 N/m、u<sub>rel</sub>≈0.77u），Oh=μ/√(ρσd₃₂)，Δp≈½·1050·u²。工程尺寸以计算书为准。</details>
   </div>
 </section>
 
 <!-- ===== 页签4：釜式 vs 喷射竞速 ===== -->
 <section class="tabpage" id="tab-race">
   <div class="card play-card">
-    <h2>釜式 vs 喷射竞速</h2>
-    <div class="desc">同一等效速率常数、同一目标转化率 98.91%：分段平推流（喷射扩散段近似）与单釜全混流（CSTR）谁先到达？全混流釜内浓度处处等于出口低浓度，尾部被 (1−X) 拖住——这就是连续化分段设计相对单釜的体积优势来源。</div>
+    <h2>🏁 釜式 vs 喷射竞速</h2>
+    <div class="lanes">
+      <div class="lane jet"><div class="fillbar" id="lane-jet-fill"></div><div class="dash"></div>
+        <div class="who">🚀 喷射 · 分段平推流</div><div class="runner" id="lane-jet">🚀</div>
+        <div class="pct" id="lane-jet-pct">0%</div><div class="flag">🏁</div></div>
+      <div class="lane kettle"><div class="fillbar" id="lane-cstr-fill"></div><div class="dash"></div>
+        <div class="who">🫙 单釜 · 全混流</div><div class="runner" id="lane-cstr">🫙</div>
+        <div class="pct" id="lane-cstr-pct">0%</div><div class="flag">🏁</div></div>
+    </div>
+    <details class="principle"><summary>💡 原理</summary>同一目标转化率 98.91%（单釜 k 取剖面均值温度近似）：分段平推流（喷射扩散段近似）与单釜全混流（CSTR）谁先到达？全混流釜内浓度处处等于出口低浓度，尾部被 (1−X) 拖住——这就是连续化分段设计相对单釜的体积优势来源。</details>
     <canvas class="chart2" id="race-chart"></canvas>
     <div class="btnrow">
       <button class="btn" id="race-play">▶ 开始竞速</button>
@@ -378,23 +508,27 @@
     </div>
     <div class="statgrid">
       <div class="stat blue"><div class="k">喷射到达 98.91%</div><div class="v" id="race-tjet">11.33 <small>h</small></div></div>
-      <div class="stat hot"><div class="k">单釜到达 98.91%</div><div class="v" id="race-tcstr">≈227 <small>h</small></div></div>
-      <div class="stat cool"><div class="k">时间 / 体积倍数差</div><div class="v" id="race-ratio">≈20 <small>×</small></div></div>
-      <div class="stat"><div class="k">等效 k（由 τ 反推）</div><div class="v" id="race-keff">0.399 <small>h⁻¹</small></div></div>
+      <div class="stat hot"><div class="k">单釜到达 98.91%</div><div class="v" id="race-tcstr">≈287 <small>h</small></div></div>
+      <div class="stat cool"><div class="k">时间 / 体积倍数差</div><div class="v" id="race-ratio">≈25 <small>×</small></div></div>
+      <div class="stat"><div class="k">单釜 k（剖面均值 107.84 °C）</div><div class="v" id="race-keff">0.316 <small>h⁻¹</small></div></div>
     </div>
-    <div class="note"><b>近似说明：</b>等效 k 由分段平推流 τ=11.33 h 反推（k=−ln(1−X)/τ≈0.399 h⁻¹），把 15 段温度剖面折算为单一等效温度；单釜 τ=X/[k(1−X)]≈227 h。同流量下体积与 τ 成正比，故单釜需约 20 倍持液体积——实际工程会用多釜串联逼近平推流，喷射分段正是把这一思想做进一台设备。</div>
+    <details class="principle"><summary>💡 原理</summary><div><b>近似说明：</b>喷射曲线由 15 段累计 τ–X 数据插值；单釜 k 取温度剖面均值 107.84 °C 处近似（k≈0.316 h⁻¹），X=kτ/(1+kτ)，11.33 h 时仅 78.2%，到达 98.91% 需 τ=X/[k(1−X)]≈287 h。同流量下体积与 τ 成正比，故单釜需约 25 倍持液体积——实际工程会用多釜串联逼近平推流，喷射分段正是把这一思想做进一台设备。</div></details>
   </div>
 </section>
 
 <!-- ===== 页签5：碳账计算器 ===== -->
 <section class="tabpage" id="tab-carbon">
   <div class="card play-card">
-    <h2>碳账计算器</h2>
-    <div class="desc">EO + CO₂ → EC 原子经济性 100%，每生产 1 t 碳酸乙烯酯约固定 0.5 t CO₂。拖动产能，看这套装置一年能把多少 CO₂ 从排放变成电解液原料。</div>
+    <h2>🌳 碳账计算器</h2>
+    <details class="principle"><summary>💡 原理</summary>EO + CO₂ → EC 原子经济性 100%，每生产 1 t 碳酸乙烯酯约固定 0.5 t CO₂。拖动产能，看这套装置一年能把多少 CO₂ 从排放变成电解液原料。</details>
     <div class="bigslider">
       <label>EC 产能 <b id="cb-v-cap">10000 t/a</b></label>
       <input type="range" id="cb-cap" min="2000" max="50000" step="500" value="10000">
       <div class="ticks"><span>2000</span><span>基准 10000</span><span>50000 t/a</span></div>
+    </div>
+    <div class="carbon-hero" id="cb-hero">
+      <div class="bignum" id="cb-hero-num">5000</div>
+      <div class="cap">吨 CO₂ / 年 被固定进产品 🫧</div>
     </div>
     <div class="carbon-visual">
       <div class="carbon-box">
@@ -405,12 +539,12 @@
       <div class="carbon-box">
         <svg viewBox="0 0 64 48"><path d="M32 6 L44 26 H37 L47 40 H17 L27 26 H20 Z" fill="#2fae6e"/><rect x="29" y="40" width="6" height="6" fill="#8a5a33"/></svg>
         <div class="num" id="cb-trees">25.0 万</div>
-        <div class="cap">棵成年树年吸收量等效<br>按约 20 kg CO₂/(棵·年）估算</div>
+        <div class="icon-grid" id="cb-trees-grid"></div><div class="cap" id="cb-trees-cap">棵成年树年吸收量等效</div>
       </div>
       <div class="carbon-box">
         <svg viewBox="0 0 64 48"><path d="M8 34 L14 20 Q15 16 20 16 H38 Q44 16 48 22 L54 27 Q57 29 57 34 V38 H50 A6 6 0 0 1 38 38 H26 A6 6 0 0 1 14 38 H8 Z" fill="#39a7e8"/><circle cx="20" cy="38" r="5" fill="#12314f"/><circle cx="44" cy="38" r="5" fill="#12314f"/></svg>
         <div class="num" id="cb-cars">2273</div>
-        <div class="cap">辆家用车年排放等效<br>按约 2.2 t CO₂/(辆·年）估算</div>
+        <div class="icon-grid" id="cb-cars-grid"></div><div class="cap" id="cb-cars-cap">辆家用车年排放等效</div>
       </div>
     </div>
     <div class="statgrid">
@@ -419,14 +553,14 @@
       <div class="stat cool"><div class="k">净固定 CO₂ 速率</div><div class="v" id="cb-rate">625 <small>kg/h</small></div></div>
       <div class="stat hot"><div class="k">移热余热可回收（约）</div><div class="v" id="cb-heat">385 <small>kW</small></div></div>
     </div>
-    <div class="note"><b>口径说明：</b>0.5 t CO₂/t EC 由化学计量（44/88）得；树/车换算为科普估算因子（成年树约 20 kg/(棵·年）、家用车约 2.2 t/(辆·年）），不同树种、车型与里程差异很大，仅作量级感受，不作碳核算依据。基准 1 万吨/年对应年固定约 5000 t CO₂ ≈ 25 万棵成年树年吸收 ≈ 2270 辆家用车年排放。</div>
+    <details class="principle"><summary>💡 原理</summary><div><b>口径说明：</b>0.5 t CO₂/t EC 由化学计量（44/88）得；树/车换算为科普估算因子（成年树约 20 kg/(棵·年）、家用车约 2.2 t/(辆·年）），不同树种、车型与里程差异很大，仅作量级感受，不作碳核算依据。基准 1 万吨/年对应年固定约 5000 t CO₂ ≈ 25 万棵成年树年吸收 ≈ 2270 辆家用车年排放。</div></details>
   </div>
 </section>
 
-<footer>
+<details class="principle"><summary>💡 模型假设与基准工况</summary><div>
   <b>模型假设：</b>拟一级本征动力学 r = k·C<sub>EO</sub>，k = 8.2833×10⁵·exp(−72750/RT) s⁻¹；15 段等温升分段平推流（ΔX 相等、目标 X=98.91%、T<sub>out</sub>=T<sub>in</sub>+15.67 K）；液相连续（EO + EC 溶剂循环 EC/EO=1.5），CO₂ 微过量进料、过量部分分离后循环；扩散段入口 D<sub>in</sub>=200 mm、单侧半角 5° 圆锥台；喷嘴按射流速度 13 m/s 连续性反求；Da 按 Ranz–Marshall（D<sub>CO₂</sub>≈2×10⁻⁹ m²/s、μ≈2.0 mPa·s、ρ≈1150 kg/m³、ε<sub>G</sub>=0.10）估算。<br>
   <b>基准工况：</b>EC 10000 t/a（8000 h/a）、T<sub>in</sub>=100 °C、P=3.0 MPa、CO₂/EO=1.10、d₃₂=385 μm、4 线并联 → V=32.2 m³、L=8.88 m、D<sub>out</sub>=1.75 m、d<sub>n</sub>≈4.0 mm、Da≈6.2×10⁻⁵、移热≈385 kW、τ≈11.33 h。动画为原理示意，非 CFD；滑杆外推仅用于看趋势，工程设计以计算书为准。<br><b>五个玩法：</b>#panel 主控制面板 · #segments 十五段递推 · #nozzle 喷嘴优化挑战 · #race 釜式 vs 喷射竞速 · #carbon 碳账计算器，地址后加锚点可直达对应页签。
-</footer>
+</div></details>
 
 <script>
 "use strict";
@@ -550,12 +684,12 @@ Object.values(sliders).forEach(s => s.addEventListener("input", refresh));
 
 /* ============ 部件热点 ============ */
 const HOT = {
-  nozzle:   "<b>① 液体喷嘴：</b>EO + EC 溶剂 + 催化剂液相经喷嘴加速至约 13 m/s 射流（基准 d<sub>n</sub>≈4.0 mm/线，压降约 89 kPa），动能转化为卷吸与剪切破碎的能量来源。",
-  suction:  "<b>② CO₂ 卷吸室：</b>射流在喉部形成低压区，CO₂（微过量，基准 CO₂/EO=1.10）被自动卷吸入流道，无需气体压缩机直接压入反应区；过量 CO₂ 分离后循环。",
-  mixing:   "<b>③ 混合段：</b>气液两相在狭小流道内强湍流混合，CO₂ 被剪切成 d₃₂≈385 μm 微气泡，比表面积 a≈1557 m²/m³，传质阻力被压到可忽略（Da≈6×10⁻⁵）。",
-  diffuser: "<b>④ 扩散段：</b>单侧半角 5° 圆锥台（基准 D<sub>in</sub>=200 mm → D<sub>out</sub>≈1.75 m、L≈8.88 m/线），流速沿程降低、压力回收；15 段等温升分段平推流在此完成，X<sub>EO</sub> 升至 98.91%。",
-  jacket:   "<b>⑤ 分区夹套：</b>反应强放热（ΔH=−102.5 kJ/mol），分区夹套 + 外循环换热移走约 385 kW（基准），维持等温升温度剖面，余热预热进料；温度联锁防飞温。",
-  outlet:   "<b>⑥ 分离出口：</b>气液分离后，过量 CO₂（基准约 0.49 mol/s）循环回卷吸室；液相 EC 产品送精制，EC 溶剂与均相催化剂分离回收循环。"
+  nozzle:   "<b>① 喷嘴：</b>液体加速到 13 m/s 喷出，动能就是全设备的“发动机”。",
+  suction:  "<b>② 卷吸室：</b>射流低压把 CO₂ 自动吸进来，不用压缩机硬压。",
+  mixing:   "<b>③ 混合段：</b>CO₂ 被剪成 385 μm 微气泡，传质快到可忽略。",
+  diffuser: "<b>④ 扩散段：</b>5° 锥台里边走边反应，转化率冲到 98.91%。",
+  jacket:   "<b>⑤ 分区夹套：</b>移走约 385 kW 反应热，余热还能预热进料。",
+  outlet:   "<b>⑥ 分离出口：</b>过量 CO₂ 回收循环，EC 产品送去精制。"
 };
 let hotOn = null;
 function setHot(key) {
@@ -773,7 +907,8 @@ function drawScene(ts) {
   /* --- 粒子 --- */
   const flowScale = 0.55 + 0.45 * Math.sqrt(state.cap / 10000 / (state.trains / 4));
   const bubbleScale = state.d32um / 385;
-  if (bubbles.length < 90 && Math.random() < 0.75) spawnBubble(false);
+  const bCap = Math.round(55 + (state.ratio - 1) * 160 + (600 - state.d32um) / 8);
+  if (bubbles.length < bCap && Math.random() < 0.9) spawnBubble(false);
   if (tracers.length < 60 && Math.random() < 0.5) spawnTracer(false);
   const span = xOut - xNoz;
   for (let i = bubbles.length - 1; i >= 0; i--) {
@@ -903,6 +1038,13 @@ let segCur = 15, segTimer = null;
 const segBtnsEl = $("seg-btns");
 SEG_DATA.forEach(s => {
   const b = document.createElement("button");
+  b.className = "station"; b.textContent = s.i; b.dataset.seg = s.i;
+  b.title = "第" + s.i + "站";
+  b.addEventListener("click", () => { stopSegPlay(); setSeg(s.i); });
+  $("seg-stations").appendChild(b);
+});
+SEG_DATA.forEach(s => {
+  const b = document.createElement("button");
   b.className = "segbtn"; b.textContent = s.i; b.dataset.seg = s.i;
   b.addEventListener("click", () => { stopSegPlay(); setSeg(s.i); });
   segBtnsEl.appendChild(b);
@@ -927,6 +1069,16 @@ function setSeg(n) {
     b.classList.toggle("on", i === segCur);
     b.classList.toggle("done", i < segCur);
   });
+  document.querySelectorAll(".station").forEach(b => {
+    const i = +b.dataset.seg;
+    b.classList.toggle("on", i === segCur); b.classList.toggle("done", i < segCur);
+  });
+  const frac = (segCur - 0.5) / 15;
+  $("seg-drop").style.left = "calc(26px + (100% - 52px) * " + frac + ")";
+  $("seg-fill").style.width = "calc((100% - 52px) * " + frac + ")";
+  $("hero-t").textContent = s.tMean.toFixed(1) + "°";
+  $("hero-x").textContent = s.x.toFixed(2) + "%";
+  $("hero-v").textContent = s.v.toFixed(2);
   drawSeg();
   window.__seg = { cur: segCur, cumV, cumTau };
 }
@@ -1002,6 +1154,8 @@ function drawSeg() {
 }
 
 /* ============ 页签3：喷嘴优化挑战 ============ */
+let nzCelebrated = false, raceCelebrated = false;
+let sprayState = { dn: 3.96, u: 13, d32: 385, score: 100 };
 function updateNozzle() {
   const dn = +$("nz-dn").value, u = +$("nz-u").value;
   const d32 = 385 * Math.pow(dn / 3.96, 0.35) * Math.pow(13 / u, 0.9);
@@ -1038,26 +1192,53 @@ function updateNozzle() {
   if (Math.abs(Math.log(qRatio)) > 0.35) hints.push("单线流量为基准的 " + qRatio.toFixed(2) + " 倍，与产能/线数不匹配");
   $("nz-note").innerHTML = "<b>" + (hints.length ? "诊断：" : "状态：") + "</b>" +
     (hints.length ? hints.join("；") + "。" : "d₃₂ 接近最优 385 μm、We 远超临界、压降与流量均在设计区——这就是基准点取 d<sub>n</sub>≈4.0 mm、u=13 m/s 的原因。");
+  const stars = Math.max(0, Math.min(5, Math.round(score / 20)));
+  $("nz-stars").innerHTML = "★".repeat(stars) + '<span class="off">' + "★".repeat(5 - stars) + "</span>";
+  sprayState = { dn, u, d32, score };
+  if (score >= 100 && !nzCelebrated) { nzCelebrated = true; confetti(); }
+  if (score < 95) nzCelebrated = false;
   window.__nozzle = { dn, u, d32, We, Oh, dp, qRatio, score };
 }
 $("nz-dn").addEventListener("input", updateNozzle);
 $("nz-u").addEventListener("input", updateNozzle);
 
 /* ============ 页签4：釜式 vs 喷射竞速 ============ */
-const KEFF = -Math.log(1 - 0.9891) / 11.3265;          // h^-1
-const T_JET = 11.3265, T_CSTR = 0.9891 / (KEFF * (1 - 0.9891));
+const KEFF = 0.316;                                    // h^-1，单釜k取剖面均值107.84°C近似
+const T_JET = 11.3265, T_CSTR = 0.9891 / (KEFF * (1 - 0.9891));  // ≈287 h，约25倍
+const JET_PTS = [[0,0]].concat(SEG_DATA.map((s,i)=>[SEG_DATA.slice(0,i+1).reduce((a,r)=>a+r.tau,0), s.x/100]));
+function jetX(t){                                     // 15段累计τ-X插值
+  if (t <= 0) return 0;
+  for (let i = 1; i < JET_PTS.length; i++){
+    if (t <= JET_PTS[i][0]){
+      const [t0,x0] = JET_PTS[i-1], [t1,x1] = JET_PTS[i];
+      return x0 + (x1-x0) * (t-t0) / (t1-t0);
+    }
+  }
+  return 1 - (1-0.9891) * Math.exp(-0.487 * (t - T_JET));  // 末段k外推
+}
+function cstrX(t){ return KEFF*t / (1 + KEFF*t); }
 let raceP = 0, raceTimer = null;
-function raceTime(p) { return 240 * p * p; }            // 非线性压缩演示
+function raceTime(p) { return 320 * p * p; }            // 非线性压缩演示
 function setRace(p) {
   raceP = Math.min(1, Math.max(0, p));
   const t = raceTime(raceP);
-  const xj = 1 - Math.exp(-KEFF * t), xc = KEFF * t / (1 + KEFF * t);
+  const xj = jetX(t), xc = cstrX(t);
   $("race-scrub").value = Math.round(raceP * 1000);
   $("race-t").textContent = t.toFixed(1) + " h";
   $("race-xjet").textContent = (xj * 100).toFixed(1) + "%" + (t >= T_JET ? " ✓ 到达" : "");
   $("race-xcstr").textContent = (xc * 100).toFixed(1) + "%" + (t >= T_CSTR ? " ✓ 到达" : "");
   $("race-bar-jet").style.width = (xj * 100) + "%";
   $("race-bar-cstr").style.width = (xc * 100) + "%";
+  const pos = x => (4 + Math.min(x,1) * 82) + "%";
+  $("lane-jet").style.left = pos(xj); $("lane-cstr").style.left = pos(xc);
+  $("lane-jet-fill").style.width = (xj*100) + "%";
+  $("lane-cstr-fill").style.width = (xc*100) + "%";
+  $("lane-jet-pct").textContent = (xj*100).toFixed(1) + "%";
+  $("lane-cstr-pct").textContent = (xc*100).toFixed(1) + "%";
+  if (t >= T_JET && !raceCelebrated) { raceCelebrated = true; confetti();
+    $("lane-jet").classList.remove("celebrate"); void $("lane-jet").offsetWidth;
+    $("lane-jet").classList.add("celebrate"); }
+  if (t < T_JET) raceCelebrated = false;
   drawRace();
   window.__race = { p: raceP, t, xj, xc, KEFF, T_JET, T_CSTR };
 }
@@ -1083,7 +1264,7 @@ function drawRace() {
   const cv = $("race-chart"); if (!cv || !cv.getBoundingClientRect().width) return;
   const { ctx, w, h } = fitCanvas(cv);
   const padL = 46, padR = 18, padT = 44, padB = 46, iw = w - padL - padR, ih = h - padT - padB;
-  const tMin = 0.1, tMax = 300;
+  const tMin = 0.1, tMax = 400;
   const X = t => padL + iw * (Math.log10(Math.max(t, tMin)) - Math.log10(tMin)) / (Math.log10(tMax) - Math.log10(tMin));
   const Y = x => padT + ih * (1 - x);
   ctx.clearRect(0, 0, w, h); ctx.font = "11px sans-serif";
@@ -1113,10 +1294,10 @@ function drawRace() {
     }
     ctx.stroke();
   };
-  curve(t => 1 - Math.exp(-KEFF * t), "#1473c8");
-  curve(t => KEFF * t / (1 + KEFF * t), "#f07300");
+  curve(jetX, "#1473c8");
+  curve(cstrX, "#f07300");
   // 到达点
-  [[T_JET, "#1473c8", "喷射 11.33 h"], [T_CSTR, "#f07300", "单釜 ≈227 h"]].forEach(([t, c, lab]) => {
+  [[T_JET, "#1473c8", "喷射 11.33 h"], [T_CSTR, "#f07300", "单釜 ≈287 h"]].forEach(([t, c, lab]) => {
     ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X(t), Y(0.9891), 5.5, 0, 7); ctx.fill();
     ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
     ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
@@ -1127,7 +1308,7 @@ function drawRace() {
   if (t > tMin) {
     ctx.strokeStyle = "rgba(18,49,79,.45)"; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(X(t), padT); ctx.lineTo(X(t), padT + ih); ctx.stroke();
-    [[1 - Math.exp(-KEFF * t), "#1473c8"], [KEFF * t / (1 + KEFF * t), "#f07300"]].forEach(([x, c]) => {
+    [[jetX(t), "#1473c8"], [cstrX(t), "#f07300"]].forEach(([x, c]) => {
       ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X(t), Y(x), 5, 0, 7); ctx.fill();
       ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
     });
@@ -1140,7 +1321,7 @@ function drawRace() {
 }
 
 /* ============ 页签5：碳账计算器 ============ */
-function updateCarbon() {
+var updateCarbon = function() {
   const cap = +$("cb-cap").value;
   const co2 = 0.5 * cap;
   const trees = co2 * 1000 / 20, cars = co2 / 2.2;
@@ -1154,7 +1335,7 @@ function updateCarbon() {
   $("cb-heat").innerHTML = Math.round(385 * cap / 10000) + " <small>kW</small>";
   window.__carbon = { cap, co2, trees, cars };
 }
-$("cb-cap").addEventListener("input", updateCarbon);
+$("cb-cap").addEventListener("input", () => updateCarbon());
 
 /* ============ v2 初始化 ============ */
 $("race-tjet").innerHTML = T_JET.toFixed(2) + " <small>h</small>";
@@ -1167,6 +1348,114 @@ setRace(0);
 updateCarbon();
 showTab(location.hash.replace("#", "") || "panel", false);
 window.addEventListener("resize", () => { drawSeg(); drawRace(); });
+
+
+/* ===== v3 趣味层 ===== */
+function confetti() {
+  const box = document.createElement("div"); box.className = "confetti";
+  const colors = ["#1473c8","#39a7e8","#12b5a5","#f59e0b","#f07300","#2fae6e"];
+  for (let i = 0; i < 70; i++) {
+    const el = document.createElement("i");
+    el.style.left = Math.random() * 100 + "%";
+    el.style.background = colors[i % colors.length];
+    el.style.animationDuration = (1.6 + Math.random() * 1.6) + "s";
+    el.style.animationDelay = (Math.random() * 0.5) + "s";
+    box.appendChild(el);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 3800);
+}
+/* 喷嘴喷雾动画 */
+const sprayCv = $("nz-spray"), sprayCtx = sprayCv.getContext("2d");
+const sprayParts = [];
+function drawSpray(ts) {
+  requestAnimationFrame(drawSpray);
+  if (window.__tab !== "nozzle" || !sprayCv.getBoundingClientRect().width) return;
+  const rct = sprayCv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (sprayCv.width !== Math.round(rct.width * dpr)) {
+    sprayCv.width = Math.round(rct.width * dpr);
+    sprayCv.height = Math.round(rct.height * dpr);
+  }
+  const ctx = sprayCtx; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = rct.width, h = rct.height;
+  const cy = h / 2, nx = w * 0.16;
+  ctx.clearRect(0, 0, w, h);
+  const { dn, u, d32 } = sprayState;
+  const gap = 6 + dn * 3.2;                       // 喷嘴开口随dn
+  // 管道与喷嘴
+  ctx.fillStyle = "#cfe6f8"; ctx.strokeStyle = "#1473c8"; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, cy - gap - 26); ctx.lineTo(nx - 34, cy - gap - 26);
+  ctx.lineTo(nx, cy - gap); ctx.lineTo(nx, cy + gap);
+  ctx.lineTo(nx - 34, cy + gap + 26); ctx.lineTo(0, cy + gap + 26);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#1473c8"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("dₙ=" + dn.toFixed(2) + " mm", nx - 46, cy - gap - 36);
+  ctx.fillText("u=" + u.toFixed(1) + " m/s", nx - 46, cy + gap + 48);
+  // 射流核心
+  const jetLen = w * (0.25 + u / 25 * 0.45);
+  const grad = ctx.createLinearGradient(nx, 0, nx + jetLen, 0);
+  grad.addColorStop(0, "rgba(20,115,200,.75)"); grad.addColorStop(1, "rgba(57,167,232,.05)");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(nx, cy - gap * 0.8); ctx.lineTo(nx + jetLen, cy - h * 0.30);
+  ctx.lineTo(nx + jetLen, cy + h * 0.30); ctx.lineTo(nx, cy + gap * 0.8);
+  ctx.closePath(); ctx.fill();
+  // 气泡粒子：大小随d32，数量随细度
+  const target = Math.round(160 * 385 / d32);
+  while (sprayParts.length < target) sprayParts.push(spawnSpray(nx, cy, gap, true));
+  if (sprayParts.length > target) sprayParts.length = target;
+  for (const p of sprayParts) {
+    p.x += p.vx * (0.4 + u / 13); p.y += p.vy + Math.sin(ts / 300 + p.wob) * 0.4;
+    p.vy += (p.y > cy ? 1 : -1) * 0.012;
+    if (p.x > w - 8 || p.y < 6 || p.y > h - 6) Object.assign(p, spawnSpray(nx, cy, gap, false));
+    const r = Math.max(1.2, d32 / 385 * p.r);
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7);
+    ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.fill();
+    ctx.strokeStyle = "rgba(20,115,200,.65)"; ctx.lineWidth = 1.2; ctx.stroke();
+  }
+  ctx.fillStyle = "#0d7a55"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "right";
+  ctx.fillText("🫧 d₃₂≈" + Math.round(d32) + " μm", w - 12, 24);
+}
+function spawnSpray(nx, cy, gap, init) {
+  return { x: nx + (init ? Math.random() * 420 : 4),
+           y: cy + (Math.random() * 2 - 1) * gap * 0.9,
+           vx: 2.2 + Math.random() * 3.2, vy: (Math.random() * 2 - 1) * 0.9,
+           r: 2 + Math.random() * 3.6, wob: Math.random() * 6.28 };
+}
+requestAnimationFrame(drawSpray);
+/* 碳账图标阵列 + CO2气泡 */
+(function carbonBubbles() {
+  const hero = $("cb-hero"); if (!hero) return;
+  for (let i = 0; i < 14; i++) {
+    const b = document.createElement("span"); b.className = "co2bub";
+    const sz = 26 + Math.random() * 26;
+    b.style.width = b.style.height = sz + "px";
+    b.style.left = (4 + Math.random() * 90) + "%";
+    b.style.animationDuration = (5 + Math.random() * 6) + "s";
+    b.style.animationDelay = (-Math.random() * 8) + "s";
+    b.textContent = "CO₂";
+    hero.appendChild(b);
+  }
+})();
+function iconArray(el, capEl, total, icon, unitName) {
+  const units = [100, 500, 1000, 5000, 10000, 50000, 100000];
+  let unit = units[0];
+  for (const u of units) { if (total / u <= 48) { unit = u; break; } unit = u; }
+  const n = Math.max(1, Math.round(total / unit));
+  el.textContent = icon.repeat(n);
+  capEl.textContent = unitName + "（每" + icon + "≈" +
+    (unit >= 10000 ? (unit / 10000) + "万" : unit) + "）";
+}
+const _updateCarbon = updateCarbon;
+updateCarbon = function() {
+  _updateCarbon();
+  const cap = +$("cb-cap").value, co2 = 0.5 * cap;
+  $("cb-hero-num").textContent = Math.round(co2).toLocaleString("zh-CN");
+  iconArray($("cb-trees-grid"), $("cb-trees-cap"), co2 * 1000 / 20, "🌳", "棵成年树年吸收量等效");
+  iconArray($("cb-cars-grid"), $("cb-cars-cap"), co2 / 2.2, "🚗", "辆家用车年排放等效");
+};
+updateCarbon();
 
 </script>
 </body>
