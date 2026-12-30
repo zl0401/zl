@@ -596,6 +596,8 @@
 </div></details>
 
 <script>
+if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this;};}
+
 "use strict";
 document.body.classList.add("js-on");
 
@@ -1115,7 +1117,7 @@ function setSeg(n) {
   $("hero-t").textContent = s.tMean.toFixed(1) + "°";
   $("hero-x").textContent = s.x.toFixed(2) + "%";
   $("hero-v").textContent = s.v.toFixed(2);
-  drawSeg();
+  try { drawSeg(); } catch(e) {}
   window.__seg = { cur: segCur, cumV, cumTau };
 }
 function stopSegPlay() {
@@ -1123,13 +1125,13 @@ function stopSegPlay() {
 }
 $("seg-play").addEventListener("click", () => {
   if (segTimer) { stopSegPlay(); return; }
-  if (segCur >= 15) setSeg(1); else setSeg(segCur);
   $("seg-play").textContent = "⏸ 暂停";
   segTimer = setInterval(() => {
     if (segCur >= 15) { stopSegPlay(); return; }
     setSeg(segCur + 1);
     if (segCur >= 15) stopSegPlay();
   }, 750);
+  try { if (segCur >= 15) setSeg(1); else setSeg(segCur); } catch(e) {}
 });
 $("seg-reset").addEventListener("click", () => { stopSegPlay(); setSeg(1); });
 function drawSeg() {
