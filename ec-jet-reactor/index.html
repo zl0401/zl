@@ -100,7 +100,7 @@
     radial-gradient(560px 300px at -80px 120px,rgba(18,181,165,.14),transparent 65%),
     linear-gradient(180deg,#e6f1fc 0,#f7fbff 300px)}
   .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:2px 0 12px;position:sticky;top:8px;z-index:20;
-    background:rgba(247,251,255,.88);backdrop-filter:blur(6px);padding:7px;border:1px solid var(--line);border-radius:22px}
+    background:rgba(247,251,255,.96);padding:7px;border:1px solid var(--line);border-radius:22px}
   .tab{min-width:0;border:1px solid transparent;background:transparent;color:var(--muted);
     border-radius:16px;padding:8px 4px;font-size:13px;cursor:pointer;white-space:normal;line-height:1.25;transition:.15s}
   .tab:hover{color:var(--blue);border-color:var(--line)}
@@ -738,7 +738,7 @@ document.querySelectorAll(".hot").forEach(b => b.addEventListener("click", () =>
 /* ============ 沿程曲线 ============ */
 const chart = $("chart"), cctx = chart.getContext("2d");
 function fitCanvas(cv) {
-  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
   const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   return { ctx, w: r.width, h: r.height };
@@ -795,7 +795,7 @@ function drawChart() {
 const scene = $("scene"), sctx = scene.getContext("2d");
 let W = 0, H = 0, geom = null, hotspots = [];
 function layout() {
-  const r = scene.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const r = scene.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   W = r.width; H = r.height;
   scene.width = Math.round(W * dpr); scene.height = Math.round(H * dpr);
   sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1242,8 +1242,10 @@ function updateNozzle() {
   if (score < 95) nzCelebrated = false;
   window.__nozzle = { dn, u, d32, We, Oh, dp, qRatio, score };
 }
-$("nz-dn").addEventListener("input", updateNozzle);
-$("nz-u").addEventListener("input", updateNozzle);
+let nzRaf = 0;
+function queueNozzle(){ if (nzRaf) return; nzRaf = requestAnimationFrame(() => { nzRaf = 0; updateNozzle(); }); }
+$("nz-dn").addEventListener("input", queueNozzle);
+$("nz-u").addEventListener("input", queueNozzle);
 
 /* ============ 页签4：釜式 vs 喷射竞速 ============ */
 const KEFF = 0.316;                                    // h^-1，单釜k取剖面均值107.84°C近似
@@ -1421,10 +1423,13 @@ bubbleSprite.width = bubbleSprite.height = 32;
   c.strokeStyle = "rgba(20,115,200,.65)"; c.lineWidth = 2.4; c.stroke();
   c.beginPath(); c.arc(11,11,3.4,0,7); c.fillStyle = "rgba(255,255,255,.95)"; c.fill(); })();
 
+let sprayLast = 0;
 function drawSpray(ts) {
   requestAnimationFrame(drawSpray);
+  if (ts - sprayLast < 33) return;
+  sprayLast = ts;
   if (window.__tab !== "nozzle" || !sprayCv.getBoundingClientRect().width) return;
-  const rct = sprayCv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const rct = sprayCv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   if (sprayCv.width !== Math.round(rct.width * dpr)) {
     sprayCv.width = Math.round(rct.width * dpr);
     sprayCv.height = Math.round(rct.height * dpr);
